@@ -47,12 +47,16 @@ jobs:
       - run: pnpm check-types
       - run: pnpm test
       - run: pnpm build
+      - name: Try it in a browser
+        run: |
+          pnpm --filter @coreloom-crew/web exec playwright install --with-deps chromium
+          pnpm test:e2e
       - name: Check that the generated files are up to date
         run: |
           pnpm codegen
           git add --all && git diff --cached --exit-code
 
-  # The files of a release, first read by the Hub, then started as it does, and opened in a browser.
+  # The files of a release, first read by the Hub, then started as it does.
   hub:
     strategy:
       fail-fast: false
@@ -84,6 +88,4 @@ jobs:
           pnpm --filter @coreloom-hub/manifest build
           node packages/manifest/build/cli.js /tmp/release
       - run: rm -rf coreloom-hub
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @coreloom-crew/web exec playwright install --with-deps chromium
-      - run: pnpm test:hub
+      - run: sh scripts/test-hub.sh

@@ -6,11 +6,41 @@ import type { ApiDefinition } from './tree.d.ts'
 const placeholder: any = {}
 
 const routes = {
+  'coreloom_auth.login': {
+    methods: ["GET","HEAD"],
+    pattern: '/auth/login',
+    tokens: [{"old":"/auth/login","type":0,"val":"auth","end":""},{"old":"/auth/login","type":0,"val":"login","end":""}],
+    types: placeholder as Registry['coreloom_auth.login']['types'],
+  },
+  'coreloom_auth.callback': {
+    methods: ["GET","HEAD"],
+    pattern: '/auth/callback',
+    tokens: [{"old":"/auth/callback","type":0,"val":"auth","end":""},{"old":"/auth/callback","type":0,"val":"callback","end":""}],
+    types: placeholder as Registry['coreloom_auth.callback']['types'],
+  },
+  'coreloom_auth.logout': {
+    methods: ["POST"],
+    pattern: '/auth/logout',
+    tokens: [{"old":"/auth/logout","type":0,"val":"auth","end":""},{"old":"/auth/logout","type":0,"val":"logout","end":""}],
+    types: placeholder as Registry['coreloom_auth.logout']['types'],
+  },
+  'coreloom_auth.backchannel_logout': {
+    methods: ["POST"],
+    pattern: '/auth/backchannel-logout',
+    tokens: [{"old":"/auth/backchannel-logout","type":0,"val":"auth","end":""},{"old":"/auth/backchannel-logout","type":0,"val":"backchannel-logout","end":""}],
+    types: placeholder as Registry['coreloom_auth.backchannel_logout']['types'],
+  },
   'health': {
     methods: ["GET","HEAD"],
     pattern: '/api/health',
     tokens: [{"old":"/api/health","type":0,"val":"api","end":""},{"old":"/api/health","type":0,"val":"health","end":""}],
     types: placeholder as Registry['health']['types'],
+  },
+  'session.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/session',
+    tokens: [{"old":"/api/session","type":0,"val":"api","end":""},{"old":"/api/session","type":0,"val":"session","end":""}],
+    types: placeholder as Registry['session.show']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

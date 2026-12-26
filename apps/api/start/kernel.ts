@@ -8,4 +8,13 @@ server.use([
   () => import('@adonisjs/static/static_middleware'),
 ])
 
-router.use([() => import('@adonisjs/core/bodyparser_middleware')])
+router.use([
+  () => import('#app/shared/http/same-origin-middleware'),
+  () => import('@adonisjs/core/bodyparser_middleware'),
+])
+
+/** What a route needs to know who asks. The others open no session. */
+export const middleware = router.named({
+  session: () => import('@adonisjs/session/session_middleware'),
+  auth: () => import('@adonisjs/auth/initialize_auth_middleware'),
+})

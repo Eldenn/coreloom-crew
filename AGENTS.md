@@ -11,10 +11,9 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 
 | Path | What | State |
 | --- | --- | --- |
-| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here, without accounts or tasks |
+| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here: accounts, no projects nor tasks yet |
 | `apps/web` | Vite, React, TanStack and Coreloom UI: a single-page app, never rendered on the server | here |
 | `hub/` | What Coreloom Hub reads to install Crew, and what the image runs | here |
-| Accounts | Sign-in with Coreloom Auth, through `@coreloom-auth/adonis` | next |
 
 ## Rules
 
@@ -28,16 +27,24 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 - Give each route a name, and call the API through `apps/web/src/lib/api.ts`. Its types come from
   `apps/api/.adonisjs`, written from the routes by `pnpm dev` or `pnpm codegen`: commit it, never edit
   it.
-- Test the API on a real PostgreSQL, never on a stand-in.
+- After a migration, `node ace migration:run` writes `database/schema.ts`, that the models extend:
+  commit it, never edit it.
+- Test the API on a real PostgreSQL, never on a stand-in. Coreloom Auth has one, in
+  `@coreloom-auth/adonis/testing`.
 - Build interfaces with [Coreloom UI](https://github.com/Eldenn/coreloom-ui), and give every new
-  string in English and French. `apps/web/src/components/ui` comes from there: change it there first.
+  string in English and French. `apps/web/src/components/ui`, the `app-*`, `command-menu`, `nav-user` and
+  `theme-toggle` blocks, `src/hooks` and `src/lib/{icon,link}.tsx` come from there: change them there first.
   `src/lib/i18n.tsx` is cut down to the texts these components read.
 - An installed Crew applies the migrations when it starts: never change one that was released.
 - Comment only to explain why.
 
 ## Security
 
-- The browser never receives a token: the session is in an `HttpOnly` cookie.
+- The browser never receives a token: the session is in an `HttpOnly` cookie, and its content in the
+  database, so that signing out of another app closes it.
+- An account is known by its id at Coreloom Auth, never by its email.
+- Another app is on the same site as Crew: keep `SameOriginMiddleware` on every route.
+- What belongs to someone else answers 404, never 403.
 - `hub/compose.yaml` may only hold what the Hub allows: its CI job says what it refuses.
 - Never commit a secret or a `.env` file, and never write a secret in a log.
 
@@ -54,4 +61,5 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 pnpm lint && pnpm check-types && pnpm test && pnpm build
 ```
 
-When `hub/`, `scripts/`, `apps/web` or the `Dockerfile` changes, also run `pnpm test:hub`.
+Then `pnpm test:e2e`, on what was built. When `hub/`, `scripts/`, the migrations or the `Dockerfile`
+change, also run `pnpm test:hub`.

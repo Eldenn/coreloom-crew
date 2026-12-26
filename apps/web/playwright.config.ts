@@ -1,12 +1,12 @@
-// The web app in a real browser, on an installed Crew: see scripts/test-hub.sh.
+// The web app in a real browser, on Crew as it is released: run `pnpm build` first.
 import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'e2e',
+  globalSetup: './e2e/setup.ts',
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: process.env.CREW_URL ?? 'http://localhost:5177',
     locale: 'en-US',
     launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
   },
