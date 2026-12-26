@@ -1,0 +1,20 @@
+import { BaseSchema } from '@adonisjs/lucid/schema'
+
+/** On the server, so that signing out of another Coreloom app can close them. */
+export default class extends BaseSchema {
+  protected tableName = 'sessions'
+
+  override async up() {
+    this.schema.createTable(this.tableName, (table) => {
+      table.string('id').primary()
+      table.text('data').notNullable()
+      // What @adonisjs/session calls a tag: here, the id of the person at Coreloom Auth.
+      table.string('user_id').nullable().index()
+      table.timestamp('expires_at').notNullable().index()
+    })
+  }
+
+  override async down() {
+    this.schema.dropTable(this.tableName)
+  }
+}

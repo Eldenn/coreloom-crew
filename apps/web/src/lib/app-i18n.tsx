@@ -3,30 +3,29 @@ import { CoreloomI18nProvider } from '@/lib/i18n'
 import { initialLocale, storeLocale } from '@/lib/locale'
 import { type Locale, MESSAGES, type Messages } from '@/messages'
 
-type AppI18n = { locale: Locale; messages: Messages; switchLocale: () => void }
+type AppI18n = { locale: Locale; messages: Messages; setLocale: (locale: Locale) => void }
 
 const AppI18nContext = createContext<AppI18n>({
   locale: 'en',
   messages: MESSAGES.en,
-  switchLocale: () => {},
+  setLocale: () => {},
 })
 
 /** Gives the page's language to its texts and to the document. */
 export function AppI18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState(() => initialLocale(navigator.languages))
+  const [locale, setCurrent] = useState(() => initialLocale(navigator.languages))
 
   useLayoutEffect(() => {
     document.documentElement.lang = locale
   }, [locale])
 
-  const switchLocale = () => {
-    const next = locale === 'en' ? 'fr' : 'en'
+  const setLocale = (next: Locale) => {
     storeLocale(next)
-    setLocale(next)
+    setCurrent(next)
   }
 
   return (
-    <AppI18nContext value={{ locale, messages: MESSAGES[locale], switchLocale }}>
+    <AppI18nContext value={{ locale, messages: MESSAGES[locale], setLocale }}>
       <CoreloomI18nProvider locale={locale}>{children}</CoreloomI18nProvider>
     </AppI18nContext>
   )

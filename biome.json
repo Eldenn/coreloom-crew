@@ -13,7 +13,15 @@
       "!apps/web/src/components/ui",
       "!apps/web/src/lib/i18n.tsx",
       "!apps/web/src/lib/utils.ts",
-      "!apps/web/src/styles"
+      "!apps/web/src/styles",
+      "!apps/web/src/components/app-*.tsx",
+      "!apps/web/src/components/command-menu.tsx",
+      "!apps/web/src/components/nav-user.tsx",
+      "!apps/web/src/components/theme-toggle.tsx",
+      "!apps/web/src/hooks",
+      "!apps/web/src/lib/icon.tsx",
+      "!apps/web/src/lib/link.tsx",
+      "!apps/api/database/schema.ts"
     ]
   },
   "formatter": {

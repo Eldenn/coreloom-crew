@@ -2,7 +2,8 @@ import type { Locale } from '@/messages'
 
 const STORAGE_KEY = 'locale'
 
-function supported(tag: string | null | undefined): Locale | undefined {
+/** The language of the interface a tag asks for, such as `fr-CA`. */
+export function supported(tag: string | null | undefined): Locale | undefined {
   const language = tag?.toLowerCase().split('-')[0]
   return language === 'en' || language === 'fr' ? language : undefined
 }

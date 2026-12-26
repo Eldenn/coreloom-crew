@@ -1,72 +1,40 @@
-import { useQuery } from '@tanstack/react-query'
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
-import { SearchX, Unplug } from 'lucide-react'
-import { Brand } from '@/components/brand'
-import { Loading } from '@/components/loading'
+import type { QueryClient } from '@tanstack/react-query'
+import { createRootRouteWithContext, Link, Outlet, useRouterState } from '@tanstack/react-router'
+import { SearchX } from 'lucide-react'
+import { useEffect } from 'react'
+import { LoadError } from '@/components/load-error'
 import { MessagePage } from '@/components/message-page'
+import { RouterLink } from '@/components/router-link'
 import { Button } from '@/components/ui/button'
-import { healthQuery } from '@/lib/api'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { AppI18nProvider, useAppI18n } from '@/lib/app-i18n'
-
-function LanguageButton() {
-  const { locale, messages, switchLocale } = useAppI18n()
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      lang={locale === 'en' ? 'fr' : 'en'}
-      onClick={switchLocale}
-    >
-      {messages.language}
-    </Button>
-  )
-}
-
-function Header() {
-  return (
-    <header className="flex items-center justify-between border-b border-border px-4 py-3 md:px-6">
-      <Link to="/" className="flex items-center gap-2">
-        <Brand />
-        <span className="font-display text-[15px] text-muted-foreground">Crew</span>
-      </Link>
-      <LanguageButton />
-    </header>
-  )
-}
+import { CoreloomLinkProvider } from '@/lib/link'
 
 function Screens() {
-  const { unreachable } = useAppI18n().messages
-  const { data, isError, isFetching, refetch } = useQuery(healthQuery)
-  if (data) return <Outlet />
-  if (!isError) return <Loading />
-  return (
-    <MessagePage icon={Unplug} title={unreachable.title} description={unreachable.description}>
-      <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
-        {unreachable.retry}
-      </Button>
-    </MessagePage>
-  )
-}
-
-function Version() {
   const { messages } = useAppI18n()
-  const { data } = useQuery(healthQuery)
-  return data && <p>{messages.version(data.version)}</p>
+  const page = useRouterState({
+    select: ({ matches }) => matches.at(-1)?.staticData.crumb?.(messages),
+  })
+
+  useEffect(() => {
+    document.title = page === undefined ? messages.brand : `${page} · ${messages.brand}`
+  }, [page, messages])
+
+  return (
+    <div className="flex min-h-svh flex-col bg-background text-foreground">
+      <Outlet />
+    </div>
+  )
 }
 
 function Root() {
   return (
     <AppI18nProvider>
-      <div className="flex min-h-svh flex-col bg-background text-foreground">
-        <Header />
-        <main className="flex flex-1 flex-col">
+      <CoreloomLinkProvider component={RouterLink}>
+        <TooltipProvider>
           <Screens />
-        </main>
-        <footer className="min-h-10 px-4 py-3 text-center text-[13px] text-muted-foreground md:px-6">
-          <Version />
-        </footer>
-      </div>
+        </TooltipProvider>
+      </CoreloomLinkProvider>
     </AppI18nProvider>
   )
 }
@@ -74,12 +42,18 @@ function Root() {
 function NotFound() {
   const { notFound } = useAppI18n().messages
   return (
-    <MessagePage icon={SearchX} title={notFound.title} description={notFound.description}>
-      <Button asChild variant="outline">
-        <Link to="/">{notFound.back}</Link>
-      </Button>
-    </MessagePage>
+    <main className="flex flex-1 flex-col">
+      <MessagePage icon={SearchX} title={notFound.title} description={notFound.description}>
+        <Button asChild variant="outline">
+          <Link to="/">{notFound.back}</Link>
+        </Button>
+      </MessagePage>
+    </main>
   )
 }
 
-export const Route = createRootRoute({ component: Root, notFoundComponent: NotFound })
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  component: Root,
+  notFoundComponent: NotFound,
+  errorComponent: LoadError,
+})

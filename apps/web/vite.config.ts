@@ -13,8 +13,12 @@ export default defineConfig({
   // The Content-Security-Policy only allows fonts from files, not inlined ones.
   build: { assetsInlineLimit: 0 },
   server: {
-    port: 5177,
+    port: 5174,
     strictPort: true,
-    proxy: { '/api': { target: 'http://localhost:3336' } },
+    // `changeOrigin: false`: the API compares the address of the page with the one it is asked at.
+    proxy: {
+      '/api': { target: 'http://localhost:3334', changeOrigin: false },
+      '/auth': { target: 'http://localhost:3334', changeOrigin: false },
+    },
   },
 })

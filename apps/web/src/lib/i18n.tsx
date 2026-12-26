@@ -13,6 +13,37 @@ const en = {
     menu: 'Menu',
     openMenu: 'Open menu',
   },
+  appShell: {
+    search: 'Search or jump to…',
+    workspaces: 'Workspaces',
+    newWorkspace: 'New workspace',
+    logOut: 'Log out',
+  },
+  breadcrumb: { label: 'Breadcrumb', more: 'More' },
+  command: { title: 'Command palette', description: 'Search for a command to run.' },
+  commandMenu: {
+    trigger: 'Search…',
+    placeholder: 'Type a command or search…',
+    empty: 'No results found.',
+    askAi: (query: string) => `Ask AI: “${query}”`,
+  },
+  sidebar: {
+    toggle: 'Toggle sidebar',
+    title: 'Sidebar',
+    description: 'Displays the mobile sidebar.',
+  },
+  theme: {
+    toLight: 'Switch to light theme',
+    toDark: 'Switch to dark theme',
+    light: 'Light theme',
+    dark: 'Dark theme',
+    menu: 'Theme',
+    lightOption: 'Light',
+    darkOption: 'Dark',
+    systemOption: 'System',
+    accent: 'Accent colour',
+    accents: { cyan: 'Cyan', blue: 'Blue', violet: 'Violet', amber: 'Amber', rose: 'Rose' },
+  },
 }
 
 type Messages = typeof en
@@ -32,6 +63,37 @@ const fr: Messages = {
     noResults: 'Aucun résultat.',
     menu: 'Menu',
     openMenu: 'Ouvrir le menu',
+  },
+  appShell: {
+    search: 'Rechercher ou aller à…',
+    workspaces: 'Espaces de travail',
+    newWorkspace: 'Nouvel espace de travail',
+    logOut: 'Se déconnecter',
+  },
+  breadcrumb: { label: 'Fil d’Ariane', more: 'Plus' },
+  command: { title: 'Palette de commandes', description: 'Rechercher une commande à lancer.' },
+  commandMenu: {
+    trigger: 'Rechercher…',
+    placeholder: 'Tapez une commande ou recherchez…',
+    empty: 'Aucun résultat.',
+    askAi: (query) => `Demander à l’IA : « ${query} »`,
+  },
+  sidebar: {
+    toggle: 'Afficher ou masquer la barre latérale',
+    title: 'Barre latérale',
+    description: 'Affiche la barre latérale sur mobile.',
+  },
+  theme: {
+    toLight: 'Passer au thème clair',
+    toDark: 'Passer au thème sombre',
+    light: 'Thème clair',
+    dark: 'Thème sombre',
+    menu: 'Thème',
+    lightOption: 'Clair',
+    darkOption: 'Sombre',
+    systemOption: 'Système',
+    accent: 'Couleur d’accent',
+    accents: { cyan: 'Cyan', blue: 'Bleu', violet: 'Violet', amber: 'Ambre', rose: 'Rose' },
   },
 }
 

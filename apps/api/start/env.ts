@@ -16,6 +16,14 @@ export default await Env.create(new URL('../', import.meta.url), {
   APP_KEY: Env.schema.string(),
   /** The PostgreSQL database, as postgres://user:password@host:port/name. */
   DB_URL: Env.schema.string(),
+  /** Where people open Crew. */
+  APP_URL: Env.schema.string({ format: 'url', tld: false }),
+  /** Where Coreloom Auth sends them back, when it is not there: in development, Vite is in front. */
+  API_URL: Env.schema.string.optional({ format: 'url', tld: false }),
+  /** What Coreloom Auth gives to each app. */
+  OIDC_ISSUER: Env.schema.string({ format: 'url', tld: false }),
+  OIDC_CLIENT_ID: Env.schema.string(),
+  OIDC_CLIENT_SECRET: Env.schema.string(),
   /** Set in the image when it is released. */
   CREW_VERSION: Env.schema.string.optional(),
 })

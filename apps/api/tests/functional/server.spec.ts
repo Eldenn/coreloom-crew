@@ -52,8 +52,10 @@ test.group('Server', (group) => {
   })
 
   test('answers an unknown API address with an error, not a page', async ({ client }) => {
-    const response = await client.get('/api/unknown').accept('json')
-    response.assertStatus(404)
-    response.assertBody({ message: 'Not found' })
+    for (const path of ['/api/unknown', '/auth/unknown']) {
+      const response = await client.get(path).accept('json')
+      response.assertStatus(404)
+      response.assertBody({ message: 'Not found' })
+    }
   })
 })
