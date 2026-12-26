@@ -4,6 +4,7 @@ import { registerAuthRoutes } from '@coreloom-auth/adonis'
 import { middleware } from '#start/kernel'
 
 const HealthController = () => import('#app/health/controllers/health-controller')
+const ProjectsController = () => import('#app/projects/controllers/projects-controller')
 const SessionController = () => import('#app/users/controllers/session-controller')
 
 registerAuthRoutes(router).use([middleware.session(), middleware.auth()])
@@ -12,6 +13,17 @@ router.get('/api/health', [HealthController]).as('health')
 router
   .group(() => {
     router.get('/session', [SessionController, 'show']).as('session.show')
+    router
+      .group(() => {
+        router.get('/projects', [ProjectsController, 'index']).as('projects.index')
+        router.post('/projects', [ProjectsController, 'store']).as('projects.store')
+        router.get('/projects/:id', [ProjectsController, 'show']).as('projects.show')
+        router.patch('/projects/:id', [ProjectsController, 'update']).as('projects.update')
+        router.delete('/projects/:id', [ProjectsController, 'destroy']).as('projects.destroy')
+      })
+      // What fits in an integer of PostgreSQL.
+      .where('id', { match: /^[1-9]\d{0,8}$/, cast: Number })
+      .use(middleware.signedIn())
   })
   .prefix('/api')
   .use([middleware.session(), middleware.auth()])

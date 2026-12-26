@@ -25,6 +25,21 @@ export class Browser {
     return locationOf(await this.open(locationOf(provider)))
   }
 
+  /** Asks the API for something, as the web app does. */
+  async call(
+    method: string,
+    path: string,
+    body?: object,
+  ): Promise<{ status: number; body: unknown }> {
+    const response = await this.open(path, {
+      method,
+      headers: { accept: 'application/json', 'content-type': 'application/json', origin: HOME },
+      ...(body && { body: JSON.stringify(body) }),
+    })
+    const text = await response.text()
+    return { status: response.status, body: text === '' ? null : JSON.parse(text) }
+  }
+
   async user(): Promise<unknown> {
     const body: unknown = await (await this.open('/api/session')).json()
     return typeof body === 'object' && body !== null && 'user' in body ? body.user : body

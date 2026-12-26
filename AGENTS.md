@@ -11,7 +11,7 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 
 | Path | What | State |
 | --- | --- | --- |
-| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here: accounts, no projects nor tasks yet |
+| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here: accounts and projects, no tasks yet |
 | `apps/web` | Vite, React, TanStack and Coreloom UI: a single-page app, never rendered on the server | here |
 | `hub/` | What Coreloom Hub reads to install Crew, and what the image runs | here |
 
@@ -32,9 +32,9 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 - Test the API on a real PostgreSQL, never on a stand-in. Coreloom Auth has one, in
   `@coreloom-auth/adonis/testing`.
 - Build interfaces with [Coreloom UI](https://github.com/Eldenn/coreloom-ui), and give every new
-  string in English and French. `apps/web/src/components/ui`, the `app-*`, `command-menu`, `nav-user` and
-  `theme-toggle` blocks, `src/hooks` and `src/lib/{icon,link}.tsx` come from there: change them there first.
-  `src/lib/i18n.tsx` is cut down to the texts these components read.
+  string in English and French. `apps/web/src/components/ui`, the `app-*`, `command-menu`, `nav-user`,
+  `settings-section` and `theme-toggle` blocks, `src/hooks` and `src/lib/{icon,link}.tsx` come from there: change them there first.
+  `src/lib/i18n.tsx` and `ui/form.tsx` are cut down to what Crew uses.
 - An installed Crew applies the migrations when it starts: never change one that was released.
 - Comment only to explain why.
 

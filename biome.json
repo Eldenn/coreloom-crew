@@ -21,7 +21,8 @@
       "!apps/web/src/hooks",
       "!apps/web/src/lib/icon.tsx",
       "!apps/web/src/lib/link.tsx",
-      "!apps/api/database/schema.ts"
+      "!apps/api/database/schema.ts",
+      "!apps/web/src/components/settings-section.tsx"
     ]
   },
   "formatter": {
