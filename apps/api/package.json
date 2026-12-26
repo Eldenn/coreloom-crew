@@ -8,7 +8,7 @@
     "build": "node ace build",
     "check-types": "tsc --noEmit",
     "test": "node ace test",
-    "codegen": "node ace codegen"
+    "codegen": "NODE_ENV=test node ace codegen"
   },
   "imports": {
     "#app/*": "./app/*.js",
