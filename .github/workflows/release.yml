@@ -1,0 +1,113 @@
+name: Release
+
+# On every push to main, see .changeset/README.md:
+#   - version: while changesets are pending, opens or updates the pull request that raises the version.
+#   - plan, ci, release: when the version has no release yet, publishes it.
+# All in one workflow on purpose: a tag pushed with the token of a workflow starts no other one.
+on:
+  push:
+    branches: [main]
+  # To retry a release that failed.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.CHANGESETS_TOKEN || github.token }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.3.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          version-script: pnpm changeset version
+          commit-message: "chore(release): version packages"
+          pr-title: "chore(release): version packages"
+          # The CI does not start on a pull request opened with the token of a workflow. It runs
+          # before the release anyway; with a CHANGESETS_TOKEN secret, it also runs there.
+          github-token: ${{ secrets.CHANGESETS_TOKEN || github.token }}
+
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      ref: ${{ steps.plan.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # To find the commit that set the version: main may have moved since.
+          fetch-depth: 0
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh scripts/plan-release.sh >>"$GITHUB_OUTPUT"
+
+  ci:
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.plan.outputs.ref }}
+
+  release:
+    needs: [plan, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      packages: write
+    env:
+      IMAGE: ghcr.io/eldenn/coreloom-crew
+      POSTGRES: postgres:17.12-alpine3.25
+      VERSION: ${{ needs.plan.outputs.version }}
+      REF: ${{ needs.plan.outputs.ref }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.ref }}
+      # For the few commands that run inside the ARM images.
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish the image, for PCs and ARM machines
+        id: image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: CREW_VERSION=${{ env.VERSION }}
+          tags: ${{ env.IMAGE }}:${{ env.VERSION }}
+      - name: Publish the files for the Hub, tied to those exact images
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          database=$(docker buildx imagetools inspect "$POSTGRES" --format '{{json .Manifest}}' | jq -r .digest)
+          sh scripts/render-release.sh "$VERSION" "$IMAGE:$VERSION@$DIGEST" "$POSTGRES@$database" release
+          sh scripts/release-notes.sh "$VERSION" >notes.md
+          gh release create "v$VERSION" release/coreloom.yaml release/compose.yaml \
+            --title "v$VERSION" --notes-file notes.md --target "$REF"
