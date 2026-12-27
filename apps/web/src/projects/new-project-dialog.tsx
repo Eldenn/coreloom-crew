@@ -48,7 +48,9 @@ function NewProjectForm() {
     onSubmit: async ({ value, formApi }) => {
       try {
         const project = await creating.mutateAsync(value)
-        await navigate({ to: '/projects/$id', params: { id: String(project.id) } })
+        const params = { id: String(project.id) }
+        // Going back leads to the list, not to this dialog.
+        await navigate({ to: '/projects/$id', params, replace: true })
       } catch (error) {
         if (refusalOf(error) !== 'prefix_taken') return
         formApi.setFieldMeta('prefix', (meta) => ({

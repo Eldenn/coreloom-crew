@@ -19,4 +19,13 @@ export interface ApiDefinition {
     update: typeof routes['projects.update']
     destroy: typeof routes['projects.destroy']
   }
+  tasks: {
+    index: typeof routes['tasks.index']
+    store: typeof routes['tasks.store']
+    show: typeof routes['tasks.show']
+    update: typeof routes['tasks.update']
+    destroy: typeof routes['tasks.destroy']
+    move: typeof routes['tasks.move']
+    criteria: typeof routes['tasks.criteria']
+  }
 }

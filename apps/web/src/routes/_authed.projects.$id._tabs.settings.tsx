@@ -8,7 +8,7 @@ import { deleteProject, projectQuery, projectsQuery, updateProject } from '@/lib
 import { useAppI18n } from '@/lib/app-i18n'
 import { projectSchema } from '@/projects/project-schema'
 
-export const Route = createFileRoute('/_authed/projects/$id/settings')({
+export const Route = createFileRoute('/_authed/projects/$id/_tabs/settings')({
   staticData: { crumb: (t) => t.project.settings },
   component: ProjectSettings,
 })

@@ -7,7 +7,7 @@ export function FormError({ message }: { message: string | null }) {
   return (
     <Alert variant="destructive">
       <TriangleAlert aria-hidden="true" />
-      <AlertTitle>{message}</AlertTitle>
+      <AlertTitle className="line-clamp-none">{message}</AlertTitle>
     </Alert>
   )
 }
