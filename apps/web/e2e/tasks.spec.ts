@@ -86,6 +86,24 @@ test('takes a task from a draft to done', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '1 task', exact: true })).toBeVisible()
 })
 
+test('keeps the changes made while another one is being saved', async ({ page }) => {
+  await signIn(page)
+  await createProject(page)
+  await createTask(page, 'Sign in')
+  await addCriterion(page, 'It works')
+  await addCriterion(page, 'It is tested')
+  await page.route('**/criteria', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    await route.continue()
+  })
+  await page.getByRole('checkbox', { name: 'It works' }).click()
+  await page.getByRole('checkbox', { name: 'It is tested' }).click()
+  await page.getByLabel('New criterion').fill('It is fast')
+  await page.getByLabel('New criterion').press('Enter')
+  await expect(page.getByRole('checkbox', { name: 'It is fast' })).toBeVisible()
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2)
+})
+
 test('never replaces what changed elsewhere without a word', async ({ page }) => {
   await signIn(page)
   await createProject(page)

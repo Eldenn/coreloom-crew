@@ -152,8 +152,12 @@ export function TaskView({
             criteria={task.criteria}
             pending={isPending}
             error={errorOf('criteria')}
-            onChange={(criteria, onSaved) =>
-              change('criteria', (latest) => setCriteria(projectId, latest, criteria), onSaved)
+            onChange={(apply, onSaved) =>
+              change(
+                'criteria',
+                (latest) => setCriteria(projectId, latest, apply(latest.criteria)),
+                onSaved,
+              )
             }
           />
           <Dependencies
