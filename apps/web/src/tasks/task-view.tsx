@@ -16,6 +16,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
+import { Markdown } from '@/components/ui/markdown'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import {
   boardQuery,
@@ -32,6 +33,7 @@ import {
 import { useAppI18n } from '@/lib/app-i18n'
 import { PLATFORM_NAMES } from '@/platforms/platforms'
 import { useSource } from '@/sync/use-source'
+import { Comments } from './comments'
 import { Criteria } from './criteria'
 import { Dependencies } from './dependencies'
 import { EditTaskDialog } from './edit-task-dialog'
@@ -58,6 +60,7 @@ export function TaskView({
   const { tasks: t } = useAppI18n().messages
   const source = useSource(projectId)
   const [editing, setEditing] = useState(false)
+  const descriptionId = useId()
   const { change, isPending, errorOf } = useTaskChange(projectId, task)
   return (
     <div className="@container flex flex-col gap-6">
@@ -139,13 +142,15 @@ export function TaskView({
           <FormError message={errorOf('details')} />
         </aside>
         <div className="flex flex-col gap-8">
-          <section aria-label={t.form.description}>
+          <section aria-labelledby={descriptionId}>
+            {/* The headings of the text come under it. */}
+            <h2 id={descriptionId} className="sr-only">
+              {t.form.description}
+            </h2>
             {task.description === null ? (
               <p className="m-0 text-[14px] text-muted-foreground">{t.noDescription}</p>
             ) : (
-              <p className="m-0 text-[15px] leading-[1.6] wrap-anywhere whitespace-pre-wrap">
-                {task.description}
-              </p>
+              <Markdown>{task.description}</Markdown>
             )}
           </section>
           <Criteria
@@ -191,6 +196,7 @@ export function TaskView({
               )
             }
           />
+          <Comments projectId={projectId} task={task} />
         </div>
       </div>
       <EditTaskDialog

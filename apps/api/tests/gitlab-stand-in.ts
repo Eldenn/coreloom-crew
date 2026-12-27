@@ -8,7 +8,16 @@ type FakeIssue = {
   description: string | null
   labels: string[]
   state: 'opened' | 'closed'
+  user_notes_count: number
   updated_at: string
+}
+type FakeNote = {
+  id: number
+  body: string
+  author: { username: string }
+  created_at: string
+  updated_at: string
+  system: boolean
 }
 type FakeProject = { id: number; path: string; issues: FakeIssue[] }
 type Answer = { status: number; body?: unknown; headers?: Record<string, string> }
@@ -23,6 +32,9 @@ export class FakeGitlab {
   readonly writes: { request: string; body: unknown }[] = []
   /** Given instead of an answer to what matches. */
   failure: { matches: RegExp; answer: Answer } | undefined
+  /** By issue. */
+  readonly #notes = new Map<FakeIssue, FakeNote[]>()
+  #lastNote = 0
   readonly #server = createServer((request, response) => void this.#answer(request, response))
 
   async start(): Promise<this> {
@@ -61,6 +73,7 @@ export class FakeGitlab {
       description: null,
       labels: [],
       state: 'opened',
+      user_notes_count: 0,
       updated_at: new Date().toISOString(),
       ...issue,
     }
@@ -74,13 +87,48 @@ export class FakeGitlab {
     return issue && Object.assign(issue, changes, { updated_at: new Date().toISOString() })
   }
 
+  /** Someone comments an issue on the site. GitLab also does, with `system`. */
+  comment({ issues }: FakeProject, iid: number, body: string, username = 'grace', system = false) {
+    const issue = issues.find((one) => one.iid === iid)
+    if (!issue) throw new Error(`No issue ${iid}`)
+    const now = new Date().toISOString()
+    const id = ++this.#lastNote
+    const note = { id, body, author: { username }, created_at: now, updated_at: now, system }
+    this.#setNotes(issue, [...this.#notesOf(issue), note])
+    return note
+  }
+
+  /** Someone changes a comment on the site, or deletes it with null. */
+  editComment({ issues }: FakeProject, iid: number, id: number, body: string | null) {
+    const issue = issues.find((one) => one.iid === iid)
+    const note = issue && this.#notesOf(issue).find((one) => one.id === id)
+    if (!note) return undefined
+    const updated_at = new Date(Date.now() + 2000).toISOString()
+    if (body !== null) Object.assign(note, { body, updated_at })
+    this.#setNotes(
+      issue,
+      this.#notesOf(issue).filter((one) => one !== note || body !== null),
+    )
+    return note
+  }
+
+  #notesOf(issue: FakeIssue): FakeNote[] {
+    return this.#notes.get(issue) ?? []
+  }
+
+  #setNotes(issue: FakeIssue, notes: FakeNote[]): void {
+    this.#notes.set(issue, notes)
+    issue.user_notes_count = notes.filter(({ system }) => !system).length
+    issue.updated_at = new Date().toISOString()
+  }
+
   async #answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
     let text = ''
     for await (const chunk of request) text += chunk
     const body: unknown = text === '' ? undefined : JSON.parse(text)
     const answer = this.#route(request, body)
     response.writeHead(answer.status, { 'content-type': 'application/json', ...answer.headers })
-    response.end(JSON.stringify(answer.body ?? { message: 'No' }))
+    response.end(answer.status === 204 ? '' : JSON.stringify(answer.body ?? { message: 'No' }))
   }
 
   #route({ method = 'GET', url = '/', headers }: IncomingMessage, body: unknown): Answer {
@@ -97,6 +145,21 @@ export class FakeGitlab {
     const project = this.projects.find((one) => one.id === Number(id))
     if (!project) return { status: 404 }
     if (rest === '') return { status: 200, body: this.#show(project) }
+
+    const [, iid, note] = /^\/issues\/(\d+)\/notes(?:\/(\d+))?$/.exec(rest ?? '') ?? []
+    if (iid !== undefined) {
+      const issue = project.issues.find((one) => one.iid === Number(iid))
+      if (!issue) return { status: 404 }
+      if (method === 'GET') return { status: 200, body: this.#notesOf(issue) }
+      const text =
+        typeof body === 'object' && body !== null && 'body' in body ? String(body.body) : null
+      if (method === 'POST') {
+        return { status: 201, body: this.comment(project, issue.iid, text ?? '', 'ada') }
+      }
+      const changed = this.editComment(project, issue.iid, Number(note), text)
+      if (!changed) return { status: 404 }
+      return method === 'DELETE' ? { status: 204 } : { status: 200, body: changed }
+    }
 
     const written = typeof body === 'object' ? { ...body } : {}
     // Written as one text, read as a list.

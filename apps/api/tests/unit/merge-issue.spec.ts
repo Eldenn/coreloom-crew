@@ -4,7 +4,7 @@ import { changesFor, mergeIssue } from '#app/sync/services/merge-issue'
 const TEXTS = { title: 'Sign in', description: null, labels: ['bug', 'web'] }
 const TASK = { ...TEXTS, state: 'in_review' as const }
 const KNOWN = { ...TEXTS, open: true }
-const ISSUE = { ...TEXTS, number: 1, url: '', open: true, dropped: false }
+const ISSUE = { ...TEXTS, number: 1, url: '', open: true, dropped: false, comments: 0 }
 
 test.group('An issue and its task', () => {
   test('have nothing to say when nothing changed', ({ assert }) => {
@@ -50,7 +50,10 @@ test.group('An issue and its task', () => {
       open: false,
       dropped: true,
     })
-    assert.deepEqual(changesFor(TASK, { ...KNOWN, open: false }), { open: true, dropped: false })
+    assert.deepEqual(changesFor(TASK, { ...KNOWN, open: false }), {
+      open: true,
+      dropped: false,
+    })
     assert.deepEqual(changesFor({ ...TASK, state: 'ready' }, KNOWN), {})
   })
 })

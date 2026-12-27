@@ -1,21 +1,19 @@
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import { openConnection } from '#app/platforms/services/connections'
-import type { Issue, IssueChanges, PlatformClient } from '#app/platforms/types'
-import Project from '#app/projects/models/project'
+import type { ChangedIssue, Issue, IssueChanges, PlatformClient } from '#app/platforms/types'
 import { Refusal } from '#app/shared/exceptions/refusal'
 import ProjectSource from '#app/sync/models/project-source'
 import TaskIssue from '#app/sync/models/task-issue'
+import { lockSource, placeOf, Unlinked } from '#app/sync/services/lock-source'
 import { changesFor, mergeIssue, stateOf } from '#app/sync/services/merge-issue'
 import { refOf } from '#app/sync/services/ref-of'
+import { readComments, sendComments } from '#app/sync/services/sync-comments'
 import Task from '#app/tasks/models/task'
 import { addTask } from '#app/tasks/services/add-task'
 
 /** What changed while the platform was answering is read again next time. */
 const OVERLAP = 60_000
-
-/** Someone unlinked the repository, or deleted the project, meanwhile. */
-class Unlinked extends Error {}
 
 /**
  * Reads what changed in the repository, then sends what changed in Crew. It can stop anywhere: the
@@ -33,14 +31,18 @@ export async function syncProject(projectId: number, signal: AbortSignal): Promi
     // It may have been renamed.
     source.merge({ repository: repository.name, url: repository.url })
 
+    const changed: ChangedIssue[] = []
     for await (const issues of client.issues(refOf(source), source.readUntil?.toJSDate() ?? null)) {
       for (const issue of issues) {
         signal.throwIfAborted()
         await receiveIssue(source, issue)
+        changed.push({ number: issue.number, comments: issue.comments })
       }
     }
+    await readComments(source, client, changed, signal)
     source.readUntil = DateTime.fromMillis(readAt.getTime() - OVERLAP)
-    source.error = await sendChanges(source, client, signal)
+    const refused = await sendChanges(source, client, signal)
+    source.error = (await sendComments(source, client, signal)) ?? refused
     source.syncedAt = DateTime.now()
   } catch (error) {
     if (error instanceof Unlinked || signal.aborted) return
@@ -52,18 +54,14 @@ export async function syncProject(projectId: number, signal: AbortSignal): Promi
 
 /** Brings a task up to date with its issue. `sent` is what Crew has just written there. */
 async function receiveIssue(
-  { id, projectId, repositoryId, connection: { platform, server } }: ProjectSource,
+  source: ProjectSource,
   issue: Issue,
   sent: IssueChanges = {},
 ): Promise<void> {
   await db.transaction(async (trx) => {
-    // Always in this order, as when a project is deleted. Nobody links a task meanwhile.
-    const project = await Project.query({ client: trx }).where('id', projectId).forUpdate().first()
-    const source = await ProjectSource.query({ client: trx }).where('id', id).forUpdate().first()
-    if (!project || !source) throw new Unlinked()
-
+    const project = await lockSource(source, trx)
     const { number, url, title, description, labels, open } = issue
-    const identity = { projectId, platform, server, repositoryId, number }
+    const identity = { ...placeOf(source), number }
     const known = await TaskIssue.query({ client: trx }).where(identity).first()
     const news = { url, title, description, labels, open }
     if (!known) {

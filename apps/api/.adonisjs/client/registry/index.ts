@@ -192,6 +192,30 @@ const routes = {
     tokens: [{"old":"/api/projects/:id/tasks/:number/issue","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/issue","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/issue","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/issue","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/issue","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/issue","type":0,"val":"issue","end":""}],
     types: placeholder as Registry['tasks.publish']['types'],
   },
+  'comments.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/projects/:id/tasks/:number/comments',
+    tokens: [{"old":"/api/projects/:id/tasks/:number/comments","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":0,"val":"comments","end":""}],
+    types: placeholder as Registry['comments.index']['types'],
+  },
+  'comments.store': {
+    methods: ["POST"],
+    pattern: '/api/projects/:id/tasks/:number/comments',
+    tokens: [{"old":"/api/projects/:id/tasks/:number/comments","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/comments","type":0,"val":"comments","end":""}],
+    types: placeholder as Registry['comments.store']['types'],
+  },
+  'comments.update': {
+    methods: ["PATCH"],
+    pattern: '/api/projects/:id/tasks/:number/comments/:commentId',
+    tokens: [{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"comments","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":1,"val":"commentId","end":""}],
+    types: placeholder as Registry['comments.update']['types'],
+  },
+  'comments.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/projects/:id/tasks/:number/comments/:commentId',
+    tokens: [{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"comments","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":1,"val":"commentId","end":""}],
+    types: placeholder as Registry['comments.destroy']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

@@ -3,6 +3,7 @@ import router from '@adonisjs/core/services/router'
 import { registerAuthRoutes } from '@coreloom-auth/adonis'
 import { middleware } from '#start/kernel'
 
+const CommentsController = () => import('#app/comments/controllers/comments-controller')
 const ConnectionsController = () => import('#app/platforms/controllers/connections-controller')
 const HealthController = () => import('#app/health/controllers/health-controller')
 const ProjectsController = () => import('#app/projects/controllers/projects-controller')
@@ -66,9 +67,19 @@ router
           })
           .prefix('/projects/:id/tasks')
           .as('tasks')
+        router
+          .group(() => {
+            router.get('/', [CommentsController, 'index']).as('index')
+            router.post('/', [CommentsController, 'store']).as('store')
+            router.patch('/:commentId', [CommentsController, 'update']).as('update')
+            router.delete('/:commentId', [CommentsController, 'destroy']).as('destroy')
+          })
+          .prefix('/projects/:id/tasks/:number/comments')
+          .as('comments')
       })
       .where('id', INTEGER)
       .where('number', INTEGER)
+      .where('commentId', INTEGER)
       .use(middleware.signedIn())
   })
   .prefix('/api')

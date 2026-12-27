@@ -45,4 +45,10 @@ export interface ApiDefinition {
     dependencies: typeof routes['tasks.dependencies']
     publish: typeof routes['tasks.publish']
   }
+  comments: {
+    index: typeof routes['comments.index']
+    store: typeof routes['comments.store']
+    update: typeof routes['comments.update']
+    destroy: typeof routes['comments.destroy']
+  }
 }

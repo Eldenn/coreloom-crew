@@ -152,6 +152,23 @@ export const requireTasks = async (id: string, { number, version }: Read, requir
 export const deleteTask = (id: string, number: number) =>
   client.api.tasks.destroy({ params: { id, number } })
 
+/** The last ones, from the oldest. */
+export const commentsQuery = (projectId: string, number: number, last: number) =>
+  queryOptions({
+    queryKey: [...tasksKey(projectId), String(number), 'comments', last],
+    queryFn: () =>
+      client.api.comments.index({ params: { id: projectId, number }, query: { last } }),
+  })
+
+export type Comment = Awaited<ReturnType<typeof client.api.comments.index>>['comments'][number]
+
+export const addComment = (id: string, number: number, text: string) =>
+  client.api.comments.store({ params: { id, number }, body: { text } })
+export const editComment = (id: string, number: number, commentId: number, text: string) =>
+  client.api.comments.update({ params: { id, number, commentId }, body: { text } })
+export const deleteComment = (id: string, number: number, commentId: number) =>
+  client.api.comments.destroy({ params: { id, number, commentId } })
+
 export const connectionsQuery = queryOptions({
   queryKey: ['connections'],
   queryFn: async () => (await client.api.connections.index({})).connections,

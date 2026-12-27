@@ -28,6 +28,25 @@ export class ConnectionSchema extends BaseModel {
   declare userId: number
 }
 
+export class IssueCommentSchema extends BaseModel {
+  static $columns = ['commentId', 'id', 'issueId', 'remoteId', 'text', 'toDelete', 'url'] as const
+  $columns = IssueCommentSchema.$columns
+  @column()
+  declare commentId: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare issueId: number
+  @column()
+  declare remoteId: string
+  @column()
+  declare text: string
+  @column()
+  declare toDelete: boolean
+  @column()
+  declare url: string
+}
+
 export class ProjectSourceSchema extends BaseModel {
   static $columns = ['connectionId', 'createdAt', 'error', 'id', 'projectId', 'readUntil', 'repository', 'repositoryId', 'syncedAt', 'updatedAt', 'url'] as const
   $columns = ProjectSourceSchema.$columns
@@ -87,6 +106,25 @@ export class SessionSchema extends BaseModel {
   declare id: string
   @column()
   declare userId: string | null
+}
+
+export class TaskCommentSchema extends BaseModel {
+  static $columns = ['author', 'createdAt', 'editedAt', 'id', 'taskId', 'text', 'userId'] as const
+  $columns = TaskCommentSchema.$columns
+  @column()
+  declare author: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare editedAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare taskId: number
+  @column()
+  declare text: string
+  @column()
+  declare userId: number | null
 }
 
 export class TaskCriterionSchema extends BaseModel {

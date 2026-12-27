@@ -1,22 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expectAccessible } from './accessible'
-import { expect, signIn, test } from './crew'
-
-async function createProject(page: Page): Promise<void> {
-  await page.goto('/projects?new=true')
-  await page.getByLabel('Name').fill('Coreloom Crew')
-  await page.getByLabel('Prefix').fill('CREW')
-  await page.getByRole('button', { name: 'Create the project' }).click()
-  await expect(page.getByRole('heading', { name: 'No tasks yet' })).toBeVisible()
-}
-
-async function createTask(page: Page, title: string, description = ''): Promise<void> {
-  await page.getByRole('link', { name: 'New task' }).click()
-  await page.getByLabel('Title').fill(title)
-  await page.getByLabel('Description').fill(description)
-  await page.getByRole('button', { name: 'Create the task' }).click()
-  await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
-}
+import { createProject, createTask, expect, signIn, test } from './crew'
 
 async function addCriterion(page: Page, text: string): Promise<void> {
   await page.getByLabel('New criterion').fill(text)

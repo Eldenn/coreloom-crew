@@ -53,6 +53,24 @@ export function timeOf({ headers }: Response): Date {
   return Number.isNaN(date) ? new Date() : new Date(date)
 }
 
+/** Null instead of a refusal when the platform does not find it. */
+export async function orNull<Found>(asked: Promise<Found>): Promise<Found | null> {
+  try {
+    return await asked
+  } catch (error) {
+    const missing =
+      error instanceof Refusal &&
+      (error.reason === 'repository_missing' || error.reason === 'issue_gone')
+    if (missing) return null
+    throw error
+  }
+}
+
+/** When a comment was changed, from the two dates of the platform. */
+export function editedAt(created: string, updated: string): Date | null {
+  return Date.parse(updated) - Date.parse(created) > 1000 ? new Date(updated) : null
+}
+
 /** A text as Crew keeps it. PostgreSQL has no place for a null character. */
 export function clean(text: string): string {
   return text.replaceAll('\r\n', '\n').replaceAll('\0', '').trim()
