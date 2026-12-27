@@ -11,7 +11,7 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 
 | Path | What | State |
 | --- | --- | --- |
-| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here: accounts and projects, no tasks yet |
+| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here: accounts, projects and tasks |
 | `apps/web` | Vite, React, TanStack and Coreloom UI: a single-page app, never rendered on the server | here |
 | `hub/` | What Coreloom Hub reads to install Crew, and what the image runs | here |
 

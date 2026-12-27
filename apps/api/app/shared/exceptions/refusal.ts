@@ -5,6 +5,9 @@ const STATUS = {
   signed_out: 401,
   not_found: 404,
   prefix_taken: 409,
+  stale: 409,
+  criteria_required: 422,
+  criteria_unchecked: 422,
 } as const
 
 export type RefusalCode = keyof typeof STATUS

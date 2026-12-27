@@ -139,4 +139,88 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/projects/controllers/projects-controller').default['destroy']>>>
     }
   }
+  'tasks.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/projects/:id/tasks'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['index']>>>
+    }
+  }
+  'tasks.store': {
+    methods: ["POST"]
+    pattern: '/api/projects/:id/tasks'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/tasks/validators/tasks-input').createTaskInput)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#app/tasks/validators/tasks-input').createTaskInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tasks.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/projects/:id/tasks/:number'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['show']>>>
+    }
+  }
+  'tasks.update': {
+    methods: ["PATCH"]
+    pattern: '/api/projects/:id/tasks/:number'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/tasks/validators/tasks-input').updateTaskInput)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#app/tasks/validators/tasks-input').updateTaskInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tasks.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/projects/:id/tasks/:number'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['destroy']>>>
+    }
+  }
+  'tasks.move': {
+    methods: ["POST"]
+    pattern: '/api/projects/:id/tasks/:number/move'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/tasks/validators/tasks-input').moveTaskInput)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#app/tasks/validators/tasks-input').moveTaskInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['move']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['move']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tasks.criteria': {
+    methods: ["PUT"]
+    pattern: '/api/projects/:id/tasks/:number/criteria'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/tasks/validators/tasks-input').taskCriteriaInput)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#app/tasks/validators/tasks-input').taskCriteriaInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['criteria']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['criteria']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
 }

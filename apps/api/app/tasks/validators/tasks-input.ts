@@ -1,0 +1,37 @@
+import vine from '@vinejs/vine'
+import { TASK_PRIORITIES, TASK_STATES } from '#app/tasks/constants/task'
+
+const title = () => vine.string().trim().minLength(1).maxLength(200)
+const description = () => vine.string().trim().maxLength(50_000).nullable().optional()
+const criterionText = () => vine.string().trim().minLength(1).maxLength(500)
+
+/** The version that was read. A change made on an older one is refused. */
+const version = () => vine.number().withoutDecimals().positive()
+
+export const createTaskInput = vine.create({
+  title: title(),
+  description: description(),
+  priority: vine.enum(TASK_PRIORITIES).optional(),
+  criteria: vine.array(criterionText()).maxLength(50).optional(),
+})
+
+/** Without the state, which only moves through its own address, where the rules are. */
+export const updateTaskInput = vine.create({
+  version: version(),
+  title: title().optional(),
+  description: description(),
+  priority: vine.enum(TASK_PRIORITIES).optional(),
+})
+
+export const moveTaskInput = vine.create({
+  version: version(),
+  state: vine.enum(TASK_STATES),
+})
+
+/** The whole list, in its order. */
+export const taskCriteriaInput = vine.create({
+  version: version(),
+  criteria: vine
+    .array(vine.object({ text: criterionText(), checked: vine.boolean({ strict: true }) }))
+    .maxLength(50),
+})

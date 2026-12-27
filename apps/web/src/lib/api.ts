@@ -37,10 +37,21 @@ export function signInAddress(returnTo: string): string {
   return `/auth/login?${new URLSearchParams({ return_to: returnTo })}`
 }
 
-const refusalOutput = z.object({ code: z.enum(['signed_out', 'not_found', 'prefix_taken']) })
+const refusalOutput = z.object({
+  code: z.enum([
+    'signed_out',
+    'not_found',
+    'prefix_taken',
+    'stale',
+    'criteria_required',
+    'criteria_unchecked',
+  ]),
+})
+
+export type RefusalCode = z.infer<typeof refusalOutput>['code']
 
 /** Why the API refused, when it said so. */
-export function refusalOf(error: unknown): z.infer<typeof refusalOutput>['code'] | undefined {
+export function refusalOf(error: unknown): RefusalCode | undefined {
   if (!(error instanceof TuyauHTTPError)) return undefined
   return refusalOutput.safeParse(error.response).data?.code
 }
@@ -64,3 +75,38 @@ export const createProject = async (body: ProjectInput) =>
 export const updateProject = async (id: number, body: Omit<ProjectInput, 'prefix'>) =>
   (await client.api.projects.update({ params: { id }, body })).project
 export const deleteProject = (id: number) => client.api.projects.destroy({ params: { id } })
+
+export const tasksQuery = (projectId: string) =>
+  queryOptions({
+    queryKey: [...projectQuery(projectId).queryKey, 'tasks'],
+    queryFn: async () => (await client.api.tasks.index({ params: { id: projectId } })).tasks,
+  })
+
+export const taskQuery = (projectId: string, number: string) =>
+  queryOptions({
+    queryKey: [...tasksQuery(projectId).queryKey, number],
+    queryFn: async () => (await client.api.tasks.show({ params: { id: projectId, number } })).task,
+  })
+
+export type Task = Awaited<ReturnType<typeof client.api.tasks.show>>['task']
+export type TaskSummary = Awaited<ReturnType<typeof client.api.tasks.index>>['tasks'][number]
+
+/** The task a change was made on: the API refuses it when the task has changed since. */
+type Read = Pick<Task, 'number' | 'version'>
+
+export const createTask = async (id: string, body: { title: string; description: string }) =>
+  (await client.api.tasks.store({ params: { id }, body })).task
+export const updateTask = async (
+  id: string,
+  { number, version }: Read,
+  changes: Partial<Pick<Task, 'title' | 'description' | 'priority'>>,
+) => (await client.api.tasks.update({ params: { id, number }, body: { version, ...changes } })).task
+export const moveTask = async (id: string, { number, version }: Read, state: Task['state']) =>
+  (await client.api.tasks.move({ params: { id, number }, body: { version, state } })).task
+export const setCriteria = async (
+  id: string,
+  { number, version }: Read,
+  criteria: Task['criteria'],
+) => (await client.api.tasks.criteria({ params: { id, number }, body: { version, criteria } })).task
+export const deleteTask = (id: string, number: number) =>
+  client.api.tasks.destroy({ params: { id, number } })

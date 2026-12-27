@@ -1,0 +1,38 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
+import { PageHeader } from '@/components/app-shell'
+import { Badge } from '@/components/ui/badge'
+import { projectQuery } from '@/lib/api'
+import { useAppI18n } from '@/lib/app-i18n'
+
+export const Route = createFileRoute('/_authed/projects/$id/_tabs')({ component: ProjectTabs })
+
+const TAB =
+  'border-b-2 border-transparent py-2.5 text-[14px] text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground'
+
+function ProjectTabs() {
+  const { project: t } = useAppI18n().messages
+  const { id } = Route.useParams()
+  const { data: project } = useSuspenseQuery(projectQuery(id))
+  return (
+    <>
+      <PageHeader
+        title={
+          <span className="flex flex-wrap items-center gap-3 wrap-anywhere">
+            {project.name} <Badge>{project.prefix}</Badge>
+          </span>
+        }
+        description={project.description}
+      />
+      <nav aria-label={t.sections} className="flex gap-5 border-b border-border">
+        <Link to="/projects/$id" params={{ id }} activeOptions={{ exact: true }} className={TAB}>
+          {t.tasks}
+        </Link>
+        <Link to="/projects/$id/settings" params={{ id }} className={TAB}>
+          {t.settings}
+        </Link>
+      </nav>
+      <Outlet />
+    </>
+  )
+}

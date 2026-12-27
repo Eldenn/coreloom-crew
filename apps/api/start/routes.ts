@@ -6,6 +6,10 @@ import { middleware } from '#start/kernel'
 const HealthController = () => import('#app/health/controllers/health-controller')
 const ProjectsController = () => import('#app/projects/controllers/projects-controller')
 const SessionController = () => import('#app/users/controllers/session-controller')
+const TasksController = () => import('#app/tasks/controllers/tasks-controller')
+
+// What fits in an integer of PostgreSQL.
+const INTEGER = { match: /^[1-9]\d{0,8}$/, cast: Number }
 
 registerAuthRoutes(router).use([middleware.session(), middleware.auth()])
 
@@ -20,9 +24,22 @@ router
         router.get('/projects/:id', [ProjectsController, 'show']).as('projects.show')
         router.patch('/projects/:id', [ProjectsController, 'update']).as('projects.update')
         router.delete('/projects/:id', [ProjectsController, 'destroy']).as('projects.destroy')
+
+        router
+          .group(() => {
+            router.get('/', [TasksController, 'index']).as('index')
+            router.post('/', [TasksController, 'store']).as('store')
+            router.get('/:number', [TasksController, 'show']).as('show')
+            router.patch('/:number', [TasksController, 'update']).as('update')
+            router.delete('/:number', [TasksController, 'destroy']).as('destroy')
+            router.post('/:number/move', [TasksController, 'move']).as('move')
+            router.put('/:number/criteria', [TasksController, 'criteria']).as('criteria')
+          })
+          .prefix('/projects/:id/tasks')
+          .as('tasks')
       })
-      // What fits in an integer of PostgreSQL.
-      .where('id', { match: /^[1-9]\d{0,8}$/, cast: Number })
+      .where('id', INTEGER)
+      .where('number', INTEGER)
       .use(middleware.signedIn())
   })
   .prefix('/api')

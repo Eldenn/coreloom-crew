@@ -8,7 +8,7 @@ import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
 export class ProjectSchema extends BaseModel {
-  static $columns = ['createdAt', 'description', 'id', 'name', 'prefix', 'updatedAt', 'userId'] as const
+  static $columns = ['createdAt', 'description', 'id', 'lastTaskNumber', 'name', 'prefix', 'updatedAt', 'userId'] as const
   $columns = ProjectSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -16,6 +16,8 @@ export class ProjectSchema extends BaseModel {
   declare description: string | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare lastTaskNumber: number
   @column()
   declare name: string
   @column()
@@ -37,6 +39,46 @@ export class SessionSchema extends BaseModel {
   declare id: string
   @column()
   declare userId: string | null
+}
+
+export class TaskCriterionSchema extends BaseModel {
+  static $columns = ['checked', 'id', 'position', 'taskId', 'text'] as const
+  $columns = TaskCriterionSchema.$columns
+  @column()
+  declare checked: boolean
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare position: number
+  @column()
+  declare taskId: number
+  @column()
+  declare text: string
+}
+
+export class TaskSchema extends BaseModel {
+  static $columns = ['createdAt', 'description', 'id', 'number', 'priority', 'projectId', 'state', 'title', 'updatedAt', 'version'] as const
+  $columns = TaskSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare description: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare number: number
+  @column()
+  declare priority: string
+  @column()
+  declare projectId: number
+  @column()
+  declare state: string
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare version: number
 }
 
 export class UserSchema extends BaseModel {

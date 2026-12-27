@@ -72,6 +72,48 @@ const routes = {
     tokens: [{"old":"/api/projects/:id","type":0,"val":"api","end":""},{"old":"/api/projects/:id","type":0,"val":"projects","end":""},{"old":"/api/projects/:id","type":1,"val":"id","end":""}],
     types: placeholder as Registry['projects.destroy']['types'],
   },
+  'tasks.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/projects/:id/tasks',
+    tokens: [{"old":"/api/projects/:id/tasks","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks","type":0,"val":"tasks","end":""}],
+    types: placeholder as Registry['tasks.index']['types'],
+  },
+  'tasks.store': {
+    methods: ["POST"],
+    pattern: '/api/projects/:id/tasks',
+    tokens: [{"old":"/api/projects/:id/tasks","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks","type":0,"val":"tasks","end":""}],
+    types: placeholder as Registry['tasks.store']['types'],
+  },
+  'tasks.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/projects/:id/tasks/:number',
+    tokens: [{"old":"/api/projects/:id/tasks/:number","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number","type":1,"val":"number","end":""}],
+    types: placeholder as Registry['tasks.show']['types'],
+  },
+  'tasks.update': {
+    methods: ["PATCH"],
+    pattern: '/api/projects/:id/tasks/:number',
+    tokens: [{"old":"/api/projects/:id/tasks/:number","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number","type":1,"val":"number","end":""}],
+    types: placeholder as Registry['tasks.update']['types'],
+  },
+  'tasks.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/projects/:id/tasks/:number',
+    tokens: [{"old":"/api/projects/:id/tasks/:number","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number","type":1,"val":"number","end":""}],
+    types: placeholder as Registry['tasks.destroy']['types'],
+  },
+  'tasks.move': {
+    methods: ["POST"],
+    pattern: '/api/projects/:id/tasks/:number/move',
+    tokens: [{"old":"/api/projects/:id/tasks/:number/move","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/move","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/move","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/move","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/move","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/move","type":0,"val":"move","end":""}],
+    types: placeholder as Registry['tasks.move']['types'],
+  },
+  'tasks.criteria': {
+    methods: ["PUT"],
+    pattern: '/api/projects/:id/tasks/:number/criteria',
+    tokens: [{"old":"/api/projects/:id/tasks/:number/criteria","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":0,"val":"criteria","end":""}],
+    types: placeholder as Registry['tasks.criteria']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }
