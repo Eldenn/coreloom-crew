@@ -108,8 +108,13 @@ export const updateTask = async (
   { number, version }: Read,
   changes: Partial<Pick<Task, 'title' | 'description' | 'priority'>>,
 ) => (await client.api.tasks.update({ params: { id, number }, body: { version, ...changes } })).task
-export const moveTask = async (id: string, { number, version }: Read, state: Task['state']) =>
-  (await client.api.tasks.move({ params: { id, number }, body: { version, state } })).task
+/** `after` is the number of the task above it in the board, or null for the top. */
+export const moveTask = async (
+  id: string,
+  { number, version }: Read,
+  state: Task['state'],
+  after?: number | null,
+) => (await client.api.tasks.move({ params: { id, number }, body: { version, state, after } })).task
 export const setCriteria = async (
   id: string,
   { number, version }: Read,

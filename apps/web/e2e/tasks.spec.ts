@@ -68,6 +68,7 @@ test('takes a task from a draft to done', async ({ page }) => {
   await expectAccessible(page)
 
   await page.goBack()
+  await page.getByRole('main').getByRole('link', { name: 'List' }).click()
   const row = page.getByRole('listitem').filter({ hasText: 'CREW-1' })
   await expect(row).toContainText('1/2')
   await expect(row).toContainText('Urgent')
@@ -81,7 +82,7 @@ test('takes a task from a draft to done', async ({ page }) => {
   await expect(state).toHaveValue('done')
   await page.reload()
   await expect(state).toHaveValue('done')
-  await page.goto(page.url().replace(/\/tasks\/1$/, ''))
+  await page.goto(page.url().replace(/\/tasks\/1$/, '/list'))
   await expect(page.getByRole('heading', { name: 'Closed 1' })).toBeVisible()
 })
 

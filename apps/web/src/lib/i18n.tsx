@@ -46,6 +46,23 @@ const en = {
     empty: 'No results found.',
     askAi: (query: string) => `Ask AI: “${query}”`,
   },
+  kanban: {
+    moveTo: 'Move to',
+    actions: (title: string) => `Actions for ${title}`,
+    dragHandle: (title: string) => `Move ${title}`,
+    limit: (count: string, limit: string) => `${count} of ${limit}`,
+    empty: 'Drop cards here',
+    instructions:
+      'To pick up a card, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, Escape to cancel.',
+    roleDescription: 'draggable',
+    picked: (title: string, column: string) => `Picked up ${title} in ${column}.`,
+    over: (title: string, column: string, position: number) =>
+      `${title} is over ${column}, position ${position}.`,
+    dropped: (title: string, column: string, position: number) =>
+      `${title} dropped in ${column}, position ${position}.`,
+    cancelled: (title: string) => `Moving ${title} cancelled.`,
+    moved: (title: string, column: string) => `${title} moved to ${column}.`,
+  },
   sidebar: {
     toggle: 'Toggle sidebar',
     title: 'Sidebar',
@@ -113,6 +130,21 @@ const fr: Messages = {
     placeholder: 'Tapez une commande ou recherchez…',
     empty: 'Aucun résultat.',
     askAi: (query) => `Demander à l’IA : « ${query} »`,
+  },
+  kanban: {
+    moveTo: 'Déplacer vers',
+    actions: (title) => `Actions pour ${title}`,
+    dragHandle: (title) => `Déplacer ${title}`,
+    limit: (count, limit) => `${count} sur ${limit}`,
+    empty: 'Déposez des cartes ici',
+    instructions:
+      'Pour prendre une carte, appuyez sur Espace ou Entrée. Déplacez-la avec les flèches, déposez-la avec Espace ou Entrée, annulez avec Échap.',
+    roleDescription: 'déplaçable',
+    picked: (title, column) => `${title} prise dans ${column}.`,
+    over: (title, column, position) => `${title} au-dessus de ${column}, position ${position}.`,
+    dropped: (title, column, position) => `${title} déposée dans ${column}, position ${position}.`,
+    cancelled: (title) => `Déplacement de ${title} annulé.`,
+    moved: (title, column) => `${title} déplacée vers ${column}.`,
   },
   sidebar: {
     toggle: 'Afficher ou masquer la barre latérale',

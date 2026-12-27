@@ -32,8 +32,8 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 - Test the API on a real PostgreSQL, never on a stand-in. Coreloom Auth has one, in
   `@coreloom-auth/adonis/testing`.
 - Build interfaces with [Coreloom UI](https://github.com/Eldenn/coreloom-ui), and give every new
-  string in English and French. `apps/web/src/components/ui`, the `app-*`, `command-menu`, `nav-user`,
-  `settings-section` and `theme-toggle` blocks, `src/hooks` and `src/lib/{icon,link}.tsx` come from there: change them there first.
+  string in English and French. `apps/web/src/components/ui`, the `app-*`, `command-menu`, `kanban`, `nav-user`,
+  `settings-section` and `theme-toggle` blocks, `src/hooks` and `src/lib/{icon,initials,link}` come from there: change them there first.
   `src/lib/i18n.tsx` and `ui/form.tsx` are cut down to what Crew uses.
 - A synchronization can stop anywhere: `task_issues` holds what the platform said last, and the next
   one sends or takes what differs. Never create an issue unless people ask for it.

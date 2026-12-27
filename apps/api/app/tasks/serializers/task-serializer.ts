@@ -1,12 +1,15 @@
 import type Task from '#app/tasks/models/task'
 
 /** A line of a list. */
-export function serializeTaskSummary({ number, title, state, priority, criteria }: Task) {
+export function serializeTaskSummary(task: Task) {
+  const { number, title, state, priority, position, version, criteria } = task
   return {
     number,
     title,
     state,
     priority,
+    position,
+    version,
     criteria: { total: criteria.length, checked: criteria.filter((one) => one.checked).length },
   }
 }

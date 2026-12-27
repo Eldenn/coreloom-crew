@@ -62,6 +62,8 @@ test.group('Tasks', (group) => {
           title: 'Sign out',
           state: 'draft',
           priority: 'high',
+          position: 2,
+          version: 1,
           criteria: { total: 1, checked: 0 },
         },
         {
@@ -69,6 +71,8 @@ test.group('Tasks', (group) => {
           title: 'Sign in again',
           state: 'draft',
           priority: 'urgent',
+          position: 1,
+          version: 2,
           criteria: { total: 0, checked: 0 },
         },
       ],
@@ -138,6 +142,49 @@ test.group('Tasks', (group) => {
     ] as const) {
       assert.equal((await move(version, state)).status, 200, state)
     }
+  })
+
+  test('keep the order people give them', async ({ assert }) => {
+    const { browser, tasks } = await withProject()
+    for (const title of ['A', 'B', 'C', 'D']) await browser.call('POST', tasks, { title })
+    const move = async (number: number, state: string, after?: number | null) => {
+      const { version } = await Task.findByOrFail('number', number)
+      return browser.call('POST', `${tasks}/${number}/move`, { version, state, after })
+    }
+    const column = async (state: string) =>
+      (await Task.query().where({ state }).orderBy('position')).map(({ title }) => title).join('')
+
+    await move(4, 'draft', 1)
+    assert.equal(await column('draft'), 'ADBC')
+    await move(3, 'draft', null)
+    assert.equal(await column('draft'), 'CADB')
+    await move(3, 'draft', 2)
+    assert.equal(await column('draft'), 'ADBC')
+    await move(4, 'in_review', null)
+    await move(1, 'in_review', 4)
+    await move(2, 'in_review', 4)
+    assert.equal(await column('in_review'), 'DBA')
+    assert.equal(await column('draft'), 'C')
+    // Without a place, at the end.
+    await move(3, 'in_review')
+    assert.equal(await column('in_review'), 'DBAC')
+
+    // Until no number is left between the first two.
+    for (let turn = 0; turn < 60; turn++) {
+      const [, , third] = await Task.query().where('state', 'in_review').orderBy('position')
+      assert.equal((await move(third?.number ?? 0, 'in_review', 4)).status, 200)
+    }
+    assert.match(await column('in_review'), /^D[ABC]{3}$/)
+    const positions = (await Task.all()).map(({ position }) => position)
+    assert.lengthOf(new Set(positions), 4)
+
+    assert.containSubset((await move(1, 'draft', 4)).body, { code: 'stale' })
+    assert.containSubset((await move(1, 'in_review', 1)).body, { code: 'stale' })
+    assert.equal((await move(1, 'draft', 0)).status, 422)
+    const all = await Task.query().orderBy('number')
+    const moves = await Promise.all(all.map(({ number }) => move(number, 'draft', null)))
+    assert.deepEqual(new Set(moves.map(({ status }) => status)), new Set([200]))
+    assert.lengthOf(await column('draft'), 4)
   })
 
   test('refuse a change made on what someone else has changed', async ({ assert }) => {

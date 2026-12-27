@@ -9,6 +9,7 @@ import { syncSoon } from '#app/sync/services/sync-queue'
 import type { TaskState } from '#app/tasks/constants/task'
 import Task from '#app/tasks/models/task'
 import { addTask } from '#app/tasks/services/add-task'
+import { lastPosition, positionAfter } from '#app/tasks/services/place-task'
 import type {
   createTaskInput,
   moveTaskInput,
@@ -79,12 +80,17 @@ export async function moveTask(
   user: User,
   projectId: number,
   number: number,
-  { version, state }: Infer<typeof moveTaskInput>,
+  { version, state, after }: Infer<typeof moveTaskInput>,
 ): Promise<Task> {
-  return changeTask(user, projectId, number, version, async (task) => {
-    checkState(state, task.criteria)
+  const change = async (task: Task, trx: TransactionClientContract) => {
+    if (state !== task.state) checkState(state, task.criteria)
     task.state = state
-  })
+    task.position =
+      after === undefined
+        ? await lastPosition(projectId, trx)
+        : await positionAfter(task, after, trx)
+  }
+  return changeTask(user, projectId, number, version, change, { lockProject: true })
 }
 
 export async function replaceCriteria(
@@ -110,14 +116,19 @@ async function changeTask(
   projectId: number,
   number: number,
   version: number,
-  change: (task: Task) => Promise<void>,
+  change: (task: Task, trx: TransactionClientContract) => Promise<void>,
+  { lockProject = false } = {},
 ): Promise<Task> {
   const changed = await db.transaction(async (trx) => {
+    // Before the task, as everywhere. The tasks of a project are put in order one at a time.
+    if (lockProject) {
+      await Project.query({ client: trx }).where('id', projectId).forUpdate().first()
+    }
     const task = await findTask(user, projectId, number, trx)
     if (task.version !== version) {
       throw new Refusal('stale', 'This task changed since it was read')
     }
-    await change(task)
+    await change(task, trx)
     task.version += 1
     return task.save()
   })

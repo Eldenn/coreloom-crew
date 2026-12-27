@@ -30,6 +30,7 @@ test('brings in the issues of a repository, and follows them', async ({ page, gi
   await expect(page.getByLabel('Prefix')).toHaveValue('APP')
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Create the project' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'List' }).click()
   await expect(page.getByRole('heading', { name: 'Closed 1' })).toBeVisible()
   await expect(page.getByText('Synchronized now')).toBeVisible()
   await expectAccessible(page)
@@ -83,7 +84,7 @@ test('says when it is not up to date, and lets go of a repository', async ({ pag
   await page.getByRole('button', { name: 'Unlink' }).click()
   await expect(page.getByRole('button', { name: 'Synchronize' })).toBeHidden()
   github.failure = undefined
-  await page.getByRole('main').getByRole('link', { name: 'Tasks' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'List' }).click()
   await expect(page.getByRole('link', { name: 'ALON-1 Sign in' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Synchronize' })).toBeHidden()
 

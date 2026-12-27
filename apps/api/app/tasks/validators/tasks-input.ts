@@ -28,6 +28,8 @@ export const updateTaskInput = vine.create({
 export const moveTaskInput = vine.create({
   version: version(),
   state: vine.enum(TASK_STATES),
+  /** The number of the task above it in the board, or null for the top. At the end without it. */
+  after: vine.number().withoutDecimals().positive().nullable().optional(),
 })
 
 /** The whole list, in its order. */
