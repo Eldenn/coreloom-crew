@@ -29,14 +29,15 @@ finish() {
 }
 trap finish EXIT
 
-# The Hub only installs an image that a registry gives, by its fingerprint. On port 80, since it
-# refuses a name with a port.
-docker run --detach --name coreloom-crew-registry --publish 127.0.0.1:80:5000 registry:3.0.0
+# The Hub only installs an image that a registry gives, by its fingerprint, and refuses a name with a
+# port. Docker tries HTTPS first, on 443, and only turns to HTTP when something else answers there.
+docker run --detach --name coreloom-crew-registry \
+  --publish 127.0.0.1:80:5000 --publish 127.0.0.1:443:5000 registry:3.0.0
 [ -n "${SKIP_BUILD:-}" ] ||
   docker build --quiet --build-arg "CREW_VERSION=$version" --tag coreloom-crew:test .
-image=localhost/coreloom-crew
+image=127.0.0.1/coreloom-crew
 docker tag coreloom-crew:test "$image:$version"
-curl -fsS --retry 20 --retry-all-errors --retry-delay 1 -o /dev/null http://localhost/v2/
+curl -fsS --retry 20 --retry-all-errors --retry-delay 1 -o /dev/null http://127.0.0.1/v2/
 docker push --quiet "$image:$version"
 postgres=postgres:17.12-alpine3.25
 docker pull --quiet "$postgres"
