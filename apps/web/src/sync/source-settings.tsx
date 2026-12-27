@@ -20,7 +20,7 @@ export function SourceSettings({ projectId }: { projectId: string }) {
   const { queryKey } = sourceQuery(projectId)
   const linking = useMutation({
     mutationFn: ({ connectionId, repository }: Choice) =>
-      linkRepository(projectId, connectionId, repository.name),
+      linkRepository(projectId, connectionId, repository),
     onSuccess: async (linked) => {
       await queryClient.cancelQueries({ queryKey })
       queryClient.setQueryData(queryKey, linked)

@@ -78,11 +78,17 @@ const routes = {
     tokens: [{"old":"/api/connections","type":0,"val":"api","end":""},{"old":"/api/connections","type":0,"val":"connections","end":""}],
     types: placeholder as Registry['connections.index']['types'],
   },
-  'connections.store': {
+  'connections.github': {
     methods: ["POST"],
-    pattern: '/api/connections',
-    tokens: [{"old":"/api/connections","type":0,"val":"api","end":""},{"old":"/api/connections","type":0,"val":"connections","end":""}],
-    types: placeholder as Registry['connections.store']['types'],
+    pattern: '/api/connections/github',
+    tokens: [{"old":"/api/connections/github","type":0,"val":"api","end":""},{"old":"/api/connections/github","type":0,"val":"connections","end":""},{"old":"/api/connections/github","type":0,"val":"github","end":""}],
+    types: placeholder as Registry['connections.github']['types'],
+  },
+  'connections.gitlab': {
+    methods: ["POST"],
+    pattern: '/api/connections/gitlab',
+    tokens: [{"old":"/api/connections/gitlab","type":0,"val":"api","end":""},{"old":"/api/connections/gitlab","type":0,"val":"connections","end":""},{"old":"/api/connections/gitlab","type":0,"val":"gitlab","end":""}],
+    types: placeholder as Registry['connections.gitlab']['types'],
   },
   'connections.destroy': {
     methods: ["DELETE"],

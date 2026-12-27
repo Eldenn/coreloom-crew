@@ -30,7 +30,8 @@ router
         router
           .group(() => {
             router.get('/', [ConnectionsController, 'index']).as('index')
-            router.post('/', [ConnectionsController, 'store']).as('store')
+            router.post('/github', [ConnectionsController, 'github']).as('github')
+            router.post('/gitlab', [ConnectionsController, 'gitlab']).as('gitlab')
             router.delete('/:id', [ConnectionsController, 'destroy']).as('destroy')
             router
               .get('/:id/repositories', [ConnectionsController, 'repositories'])

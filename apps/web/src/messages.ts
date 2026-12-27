@@ -75,7 +75,7 @@ const en = {
     form: {
       title: 'Title',
       titleMissing: 'Give it a title.',
-      titleTooLong: 'Keep it under 256 characters.',
+      titleTooLong: 'Keep it under 255 characters.',
       description: 'Description',
       descriptionOptional: 'Description (optional)',
       descriptionTooLong: 'Keep it under 65,536 characters.',
@@ -133,9 +133,14 @@ const en = {
     token: 'Access token',
     tokenMissing: 'Paste the token.',
     tokenHint: 'Crew encrypts it, and never shows it again.',
-    createToken: 'Create a token on GitHub',
-    createTokenHint:
-      'Choose the repositories it opens, and keep the permission to read and write issues.',
+    createToken: (platform: string) => `Create a token on ${platform}`,
+    createTokenHint: {
+      github: 'Choose the repositories it opens, and keep the permission to read and write issues.',
+      gitlab: 'Keep the scope api: without it, Crew cannot change an issue.',
+    },
+    server: 'Address of the server',
+    serverHint: 'Yours, or gitlab.com. It must answer over HTTPS.',
+    serverWrong: 'Write a whole address, such as https://gitlab.com.',
     disconnect: 'Disconnect',
     disconnectTitle: (platform: string) => `Disconnect ${platform}?`,
     disconnectDescription:
@@ -148,8 +153,10 @@ const en = {
       'Its issues are the tasks of this project. A change to the title, the description or the state goes both ways.',
     choose: 'Repository',
     none: 'None',
+    colon: ':',
     chooseOptional: 'Begin from a repository (optional)',
-    noConnection: 'To bring in the issues of a repository, first connect your GitHub account.',
+    noConnection:
+      'To bring in the issues of a repository, first connect your GitHub or GitLab account.',
     openSettings: 'Open the settings',
     link: 'Link',
     unlink: 'Unlink',
@@ -252,7 +259,7 @@ const fr: Messages = {
     form: {
       title: 'Titre',
       titleMissing: 'Donnez-lui un titre.',
-      titleTooLong: 'Pas plus de 256 caractères.',
+      titleTooLong: 'Pas plus de 255 caractères.',
       description: 'Description',
       descriptionOptional: 'Description (facultatif)',
       descriptionTooLong: 'Pas plus de 65 536 caractères.',
@@ -311,9 +318,15 @@ const fr: Messages = {
     token: 'Jeton d’accès',
     tokenMissing: 'Collez le jeton.',
     tokenHint: 'Crew le chiffre, et ne le montre plus jamais.',
-    createToken: 'Créer un jeton sur GitHub',
-    createTokenHint:
-      'Choisissez les dépôts qu’il ouvre, et gardez le droit de lire et d’écrire les tickets.',
+    createToken: (platform) => `Créer un jeton sur ${platform}`,
+    createTokenHint: {
+      github:
+        'Choisissez les dépôts qu’il ouvre, et gardez le droit de lire et d’écrire les tickets.',
+      gitlab: 'Gardez la portée api : sans elle, Crew ne peut pas modifier un ticket.',
+    },
+    server: 'Adresse du serveur',
+    serverHint: 'Le vôtre, ou gitlab.com. Il doit répondre en HTTPS.',
+    serverWrong: 'Écrivez une adresse entière, comme https://gitlab.com.',
     disconnect: 'Déconnecter',
     disconnectTitle: (platform) => `Déconnecter ${platform} ?`,
     disconnectDescription:
@@ -326,8 +339,10 @@ const fr: Messages = {
       'Ses tickets sont les tâches de ce projet. Le titre, la description et l’état se mettent à jour dans les deux sens.',
     choose: 'Dépôt',
     none: 'Aucun',
+    colon: ' :',
     chooseOptional: 'Partir d’un dépôt (facultatif)',
-    noConnection: 'Pour récupérer les tickets d’un dépôt, connectez d’abord votre compte GitHub.',
+    noConnection:
+      'Pour récupérer les tickets d’un dépôt, connectez d’abord votre compte GitHub ou GitLab.',
     openSettings: 'Ouvrir les réglages',
     link: 'Relier',
     unlink: 'Délier',

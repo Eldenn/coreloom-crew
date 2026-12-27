@@ -52,8 +52,7 @@ function NewProjectForm() {
       try {
         const project = await creating.mutateAsync(value)
         const params = { id: String(project.id) }
-        const linked =
-          choice && linkRepository(params.id, choice.connectionId, choice.repository.name)
+        const linked = choice && linkRepository(params.id, choice.connectionId, choice.repository)
         const failed = await linked?.then(
           () => false,
           () => true,
@@ -90,7 +89,7 @@ function NewProjectForm() {
           setChoice(next)
           if (!next) return
           const { name, description } = next.repository
-          const [, title = name] = name.split('/')
+          const title = name.split('/').at(-1) ?? name
           form.setFieldValue('name', title)
           form.setFieldValue('description', description ?? '')
         }}

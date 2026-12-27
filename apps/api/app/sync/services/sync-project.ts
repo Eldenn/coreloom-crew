@@ -7,6 +7,7 @@ import { Refusal } from '#app/shared/exceptions/refusal'
 import ProjectSource from '#app/sync/models/project-source'
 import TaskIssue from '#app/sync/models/task-issue'
 import { changesFor, mergeIssue, stateOf } from '#app/sync/services/merge-issue'
+import { refOf } from '#app/sync/services/ref-of'
 import Task from '#app/tasks/models/task'
 import { addTask } from '#app/tasks/services/add-task'
 
@@ -25,17 +26,14 @@ export async function syncProject(projectId: number, signal: AbortSignal): Promi
   if (!source) return
   try {
     const client = openConnection(source.connection, signal)
-    const { repository, readAt } = await client.repository(source.repository)
+    const { repository, readAt } = await client.repository(refOf(source))
     if (repository.id !== source.repositoryId) {
       throw new Refusal('repository_missing', 'Another repository has taken this name')
     }
     // It may have been renamed.
     source.merge({ repository: repository.name, url: repository.url })
 
-    for await (const issues of client.issues(
-      source.repository,
-      source.readUntil?.toJSDate() ?? null,
-    )) {
+    for await (const issues of client.issues(refOf(source), source.readUntil?.toJSDate() ?? null)) {
       for (const issue of issues) {
         signal.throwIfAborted()
         await receiveIssue(source, issue)
@@ -54,7 +52,7 @@ export async function syncProject(projectId: number, signal: AbortSignal): Promi
 
 /** Brings a task up to date with its issue. `sent` is what Crew has just written there. */
 async function receiveIssue(
-  { id, projectId, repositoryId, connection: { platform } }: ProjectSource,
+  { id, projectId, repositoryId, connection: { platform, server } }: ProjectSource,
   issue: Issue,
   sent: IssueChanges = {},
 ): Promise<void> {
@@ -65,7 +63,7 @@ async function receiveIssue(
     if (!project || !source) throw new Unlinked()
 
     const { number, url, title, description, open } = issue
-    const identity = { projectId, platform, repositoryId, number }
+    const identity = { projectId, platform, server, repositoryId, number }
     const known = await TaskIssue.query({ client: trx }).where(identity).first()
     const news = { url, title, description, open }
     if (!known) {
@@ -102,7 +100,7 @@ async function sendChanges(
     if (!task) continue
     const changes = changesFor(task, known)
     try {
-      const issue = await client.updateIssue(source.repository, known.number, changes)
+      const issue = await client.updateIssue(refOf(source), known.number, changes)
       await receiveIssue(source, issue, changes)
     } catch (error) {
       if (!(error instanceof Refusal)) throw error
@@ -131,6 +129,7 @@ function changedTasks({
       'task_issues.project_id': projectId,
       'task_issues.repository_id': repositoryId,
       'task_issues.platform': connection.platform,
+      'task_issues.server': connection.server,
     })
     .whereRaw(
       `(tasks.title, tasks.description, tasks.state not in ('done', 'canceled'))

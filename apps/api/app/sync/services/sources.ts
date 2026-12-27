@@ -1,11 +1,13 @@
 import db from '@adonisjs/lucid/services/db'
 import Connection from '#app/platforms/models/connection'
 import { findConnection, openConnection } from '#app/platforms/services/connections'
+import type { RepositoryRef } from '#app/platforms/types'
 import Project from '#app/projects/models/project'
 import { findProject } from '#app/projects/services/projects'
 import { Refusal } from '#app/shared/exceptions/refusal'
 import ProjectSource from '#app/sync/models/project-source'
 import TaskIssue from '#app/sync/models/task-issue'
+import { refOf } from '#app/sync/services/ref-of'
 import { syncQueue } from '#app/sync/services/sync-queue'
 import Task from '#app/tasks/models/task'
 import { findTask } from '#app/tasks/services/tasks'
@@ -19,11 +21,14 @@ export async function findSource(user: User, projectId: number): Promise<Project
 export async function linkRepository(
   user: User,
   projectId: number,
-  { connectionId, repository: name }: { connectionId: number; repository: string },
+  { connectionId, repository: ref }: { connectionId: number; repository: RepositoryRef },
 ): Promise<ProjectSource> {
   const project = await findProject(user, projectId)
   const connection = await findConnection(user, connectionId)
-  const { repository } = await openConnection(connection).repository(name)
+  const { repository } = await openConnection(connection).repository(ref)
+  if (repository.id !== ref.id) {
+    throw new Refusal('repository_missing', 'Another repository has taken this name')
+  }
   const source = await db.transaction(async (trx) => {
     // A new one each time: a synchronization with the one before stops there.
     await ProjectSource.query({ client: trx }).where('projectId', project.id).delete()
@@ -73,12 +78,13 @@ export async function publishTask(user: User, projectId: number, number: number)
     if (task.issue) return
 
     const connection = await Connection.findOrFail(source.connectionId, { client: trx })
-    const issue = await openConnection(connection).createIssue(source.repository, task)
+    const issue = await openConnection(connection).createIssue(refOf(source), task)
     await TaskIssue.create(
       {
         projectId,
         taskId: task.id,
         platform: connection.platform,
+        server: connection.server,
         repositoryId: source.repositoryId,
         number: issue.number,
         url: issue.url,

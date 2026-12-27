@@ -151,16 +151,28 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['index']>>>
     }
   }
-  'connections.store': {
+  'connections.github': {
     methods: ["POST"]
-    pattern: '/api/connections'
+    pattern: '/api/connections/github'
     types: {
-      body: ExtractBody<InferInput<(typeof import('#app/platforms/validators/connections-input').connectInput)>>
+      body: ExtractBody<InferInput<(typeof import('#app/platforms/validators/connections-input').connectGithubInput)>>
       paramsTuple: []
       params: {}
-      query: ExtractQuery<InferInput<(typeof import('#app/platforms/validators/connections-input').connectInput)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      query: ExtractQuery<InferInput<(typeof import('#app/platforms/validators/connections-input').connectGithubInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['github']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['github']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'connections.gitlab': {
+    methods: ["POST"]
+    pattern: '/api/connections/gitlab'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/platforms/validators/connections-input').connectGitlabInput)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#app/platforms/validators/connections-input').connectGitlabInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['gitlab']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['gitlab']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'connections.destroy': {

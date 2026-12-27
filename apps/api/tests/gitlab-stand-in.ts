@@ -1,0 +1,131 @@
+import { once } from 'node:events'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+
+type FakeIssue = {
+  iid: number
+  web_url: string
+  title: string
+  description: string | null
+  state: 'opened' | 'closed'
+  updated_at: string
+}
+type FakeProject = { id: number; path: string; issues: FakeIssue[] }
+type Answer = { status: number; body?: unknown; headers?: Record<string, string> }
+
+/** The part of GitLab that Crew uses, on a server of its own. */
+export class FakeGitlab {
+  url = ''
+  token = 'glpat-ada'
+  pageSize = 100
+  readonly projects: FakeProject[] = []
+  /** What Crew changed, such as `PUT /projects/1/issues/1`. */
+  readonly writes: { request: string; body: unknown }[] = []
+  /** Given instead of an answer to what matches. */
+  failure: { matches: RegExp; answer: Answer } | undefined
+  readonly #server = createServer((request, response) => void this.#answer(request, response))
+
+  async start(): Promise<this> {
+    this.#server.listen(0, 'localhost')
+    await once(this.#server, 'listening')
+    const address = this.#server.address()
+    if (address === null || typeof address === 'string') throw new Error('No port')
+    this.url = `http://localhost:${address.port}`
+    return this
+  }
+
+  async close(): Promise<void> {
+    this.#server.closeAllConnections()
+    this.#server.close()
+  }
+
+  reset(): void {
+    this.projects.length = 0
+    this.writes.length = 0
+    this.failure = undefined
+    this.pageSize = 100
+  }
+
+  addProject(path: string): FakeProject {
+    const project = { id: 40 + this.projects.length, path, issues: [] }
+    this.projects.push(project)
+    return project
+  }
+
+  /** Someone opens an issue on the site. */
+  open({ path, issues }: FakeProject, issue: Partial<FakeIssue> & { title: string }): FakeIssue {
+    const iid = issues.length + 1
+    const opened: FakeIssue = {
+      iid,
+      web_url: `${this.url}/${path}/-/issues/${iid}`,
+      description: null,
+      state: 'opened',
+      updated_at: new Date().toISOString(),
+      ...issue,
+    }
+    issues.push(opened)
+    return opened
+  }
+
+  /** Someone changes an issue on the site. */
+  edit({ issues }: FakeProject, iid: number, changes: Partial<FakeIssue>): FakeIssue | undefined {
+    const issue = issues.find((one) => one.iid === iid)
+    return issue && Object.assign(issue, changes, { updated_at: new Date().toISOString() })
+  }
+
+  async #answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    let text = ''
+    for await (const chunk of request) text += chunk
+    const body: unknown = text === '' ? undefined : JSON.parse(text)
+    const answer = this.#route(request, body)
+    response.writeHead(answer.status, { 'content-type': 'application/json', ...answer.headers })
+    response.end(JSON.stringify(answer.body ?? { message: 'No' }))
+  }
+
+  #route({ method = 'GET', url = '/', headers }: IncomingMessage, body: unknown): Answer {
+    const { pathname, searchParams } = new URL(url, this.url)
+    const path = pathname.replace('/api/v4', '')
+    const asked = `${method} ${path}`
+    if (this.failure?.matches.test(asked)) return this.failure.answer
+    if (headers.authorization !== `Bearer ${this.token}`) return { status: 401 }
+    if (method !== 'GET') this.writes.push({ request: asked, body })
+
+    if (asked === 'GET /user') return { status: 200, body: { username: 'ada' } }
+    if (asked === 'GET /projects') return { status: 200, body: this.projects.map(this.#show) }
+    const [, id, rest] = /^\/projects\/(\d+)(.*)$/.exec(path) ?? []
+    const project = this.projects.find((one) => one.id === Number(id))
+    if (!project) return { status: 404 }
+    if (rest === '') return { status: 200, body: this.#show(project) }
+
+    const sent = typeof body === 'object' ? { ...body } : {}
+    if (method === 'POST' && 'title' in sent) {
+      return { status: 201, body: this.open(project, { ...sent, title: String(sent.title) }) }
+    }
+    if (method === 'PUT') {
+      const event = 'state_event' in sent ? sent.state_event : undefined
+      const issue = this.edit(project, Number(rest?.split('/').at(-1)), {
+        ...sent,
+        ...(event !== undefined && { state: event === 'close' ? 'closed' : 'opened' }),
+      })
+      return issue ? { status: 200, body: issue } : { status: 404 }
+    }
+
+    const since = searchParams.get('updated_after')
+    const page = Number(searchParams.get('page') ?? 1)
+    const found = project.issues.filter(
+      ({ updated_at }) => since === null || Date.parse(updated_at) >= Date.parse(since),
+    )
+    return {
+      status: 200,
+      body: found.slice((page - 1) * this.pageSize, page * this.pageSize),
+      headers: { 'x-next-page': found.length > page * this.pageSize ? String(page + 1) : '' },
+    }
+  }
+
+  readonly #show = ({ id, path }: FakeProject) => ({
+    id,
+    path_with_namespace: path,
+    web_url: `${this.url}/${path}`,
+    description: '',
+    visibility: 'private',
+  })
+}

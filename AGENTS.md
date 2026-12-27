@@ -11,7 +11,7 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 
 | Path | What | State |
 | --- | --- | --- |
-| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here: accounts, projects, tasks and their link with GitHub |
+| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here: accounts, projects, tasks and their link with GitHub and GitLab |
 | `apps/web` | Vite, React, TanStack and Coreloom UI: a single-page app, never rendered on the server | here |
 | `hub/` | What Coreloom Hub reads to install Crew, and what the image runs | here |
 
@@ -50,6 +50,8 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 - `hub/compose.yaml` may only hold what the Hub allows: its CI job says what it refuses.
 - The token of a platform is encrypted in the database. It never goes back to the browser, and only
   to the address of its platform.
+- People give the address of their GitLab: only over HTTPS, and never follow where it redirects. Without
+  that, Crew would ask what only answers inside its network.
 - Never commit a secret or a `.env` file, and never write a secret in a log.
 
 ## Git

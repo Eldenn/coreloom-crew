@@ -139,8 +139,9 @@ export type Repository = Awaited<
   ReturnType<typeof client.api.connections.repositories>
 >['repositories'][number]
 
-export const connect = (platform: Connection['platform'], token: string) =>
-  client.api.connections.store({ body: { platform, token } })
+export const connectGithub = (token: string) => client.api.connections.github({ body: { token } })
+export const connectGitlab = (server: string, token: string) =>
+  client.api.connections.gitlab({ body: { server, token } })
 export const disconnect = (id: number) => client.api.connections.destroy({ params: { id } })
 
 export const sourceQuery = (projectId: string) =>
@@ -151,8 +152,17 @@ export const sourceQuery = (projectId: string) =>
 
 export type Source = NonNullable<Awaited<ReturnType<typeof client.api.source.show>>['source']>
 
-export const linkRepository = async (id: string, connectionId: number, repository: string) =>
-  (await client.api.source.update({ params: { id }, body: { connectionId, repository } })).source
+export const linkRepository = async (
+  projectId: string,
+  connectionId: number,
+  { id, name }: Repository,
+) =>
+  (
+    await client.api.source.update({
+      params: { id: projectId },
+      body: { connectionId, repository: { id, name } },
+    })
+  ).source
 export const unlinkRepository = (id: string) => client.api.source.destroy({ params: { id } })
 export const syncNow = async (id: string) =>
   (await client.api.source.sync({ params: { id } })).source

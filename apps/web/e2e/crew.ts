@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { type FakeLogto, startFakeLogto } from '@coreloom-auth/adonis/testing'
 import { FakeGithub } from '@coreloom-crew/api/github-stand-in'
+import { FakeGitlab } from '@coreloom-crew/api/gitlab-stand-in'
 import { test as base, expect, type Page } from '@playwright/test'
 import { run, stop, untilReady } from './server'
 
@@ -11,7 +12,7 @@ type Person = { sub: string; name: string; email: string }
 /** One Crew and one stand-in for Coreloom Auth for each worker, and someone new for each test. */
 export const test = base.extend<
   { person: Person },
-  { logto: FakeLogto; github: FakeGithub; crewUrl: string }
+  { logto: FakeLogto; github: FakeGithub; gitlab: FakeGitlab; crewUrl: string }
 >({
   logto: [
     // biome-ignore lint/correctness/noEmptyPattern: Playwright reads what a fixture needs there.
@@ -28,6 +29,15 @@ export const test = base.extend<
       const github = await new FakeGithub().start()
       await use(github)
       await github.close()
+    },
+    { scope: 'worker' },
+  ],
+  gitlab: [
+    // biome-ignore lint/correctness/noEmptyPattern: Playwright reads what a fixture needs there.
+    async ({}, use) => {
+      const gitlab = await new FakeGitlab().start()
+      await use(gitlab)
+      await gitlab.close()
     },
     { scope: 'worker' },
   ],

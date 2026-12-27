@@ -1,11 +1,10 @@
 import vine from '@vinejs/vine'
 import type { Infer } from '@vinejs/vine/types'
+import { asker, clean, read, timeOf } from '#app/platforms/services/ask-platform'
 import type { Issue, IssueChanges, PlatformClient, Repository } from '#app/platforms/types'
 import { Refusal } from '#app/shared/exceptions/refusal'
-import { HttpStatus } from '#app/shared/http/http-status'
 
 const API_VERSION = '2026-03-10'
-const TIMEOUT = 20_000
 /** The ones pushed to last: nobody looks for the 501st in a list. */
 const REPOSITORIES_PAGES = 5
 
@@ -40,34 +39,20 @@ export function connectToGithub(
   token: string,
   signal?: AbortSignal,
 ): PlatformClient {
-  async function ask(address: string, method = 'GET', body?: object): Promise<Response> {
-    const timeout = AbortSignal.timeout(TIMEOUT)
-    let response: Response
-    try {
-      response = await fetch(address, {
-        method,
-        headers: {
-          accept: 'application/vnd.github+json',
-          authorization: `Bearer ${token}`,
-          'user-agent': 'coreloom-crew',
-          'x-github-api-version': API_VERSION,
-        },
-        body: body && JSON.stringify(body),
-        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-      })
-    } catch (error) {
-      if (signal?.aborted) throw error
-      throw new Refusal('platform_unreachable', 'GitHub did not answer')
-    }
-    if (!response.ok) throw refusalFor(response)
-    return response
-  }
+  const ask = asker({
+    signal,
+    headers: {
+      accept: 'application/vnd.github+json',
+      authorization: `Bearer ${token}`,
+      'x-github-api-version': API_VERSION,
+    },
+  })
 
-  async function* pages(address: string): AsyncGenerator<unknown> {
+  async function* pages(address: string): AsyncGenerator<Response> {
     let next: string | undefined = address
     while (next !== undefined) {
       const response = await ask(next)
-      yield response.json()
+      yield response
       next = nextPage(response)
       // It would send the token there.
       if (next !== undefined && !next.startsWith(`${apiUrl}/`)) {
@@ -78,31 +63,27 @@ export function connectToGithub(
 
   return {
     async login() {
-      const response = await ask(`${apiUrl}/user`)
-      return (await personOutput.validate(await response.json())).login
+      return (await read(await ask(`${apiUrl}/user`), personOutput)).login
     },
 
     async repositories() {
       const found: Repository[] = []
-      let read = 0
+      let pagesRead = 0
       for await (const page of pages(`${apiUrl}/user/repos?per_page=100&sort=pushed`)) {
-        const list = await repositoriesOutput.validate(page)
+        const list = await read(page, repositoriesOutput)
         found.push(...list.filter((one) => one.has_issues && !one.archived).map(toRepository))
-        if (++read === REPOSITORIES_PAGES) break
+        if (++pagesRead === REPOSITORIES_PAGES) break
       }
       return found
     },
 
-    async repository(name) {
+    async repository({ name }) {
       const response = await ask(`${apiUrl}/repos/${name}`)
-      const date = Date.parse(response.headers.get('date') ?? '')
-      return {
-        repository: toRepository(await repositoryOutput.validate(await response.json())),
-        readAt: Number.isNaN(date) ? new Date() : new Date(date),
-      }
+      const readAt = timeOf(response)
+      return { repository: toRepository(await read(response, repositoryOutput)), readAt }
     },
 
-    async *issues(repository, since) {
+    async *issues({ name }, since) {
       // By creation, which never changes: an issue that changes meanwhile does not move to a page
       // that was already read.
       const search = new URLSearchParams({
@@ -112,22 +93,22 @@ export function connectToGithub(
         per_page: '100',
         ...(since && { since: since.toISOString() }),
       })
-      for await (const page of pages(`${apiUrl}/repos/${repository}/issues?${search}`)) {
-        const list = await issuesOutput.validate(page)
+      for await (const page of pages(`${apiUrl}/repos/${name}/issues?${search}`)) {
+        const list = await read(page, issuesOutput)
         yield list.filter((one) => !one.pull_request).map(toIssue)
       }
     },
 
-    async createIssue(repository, { title, description }) {
+    async createIssue({ name }, { title, description }) {
       const body = { title, body: description ?? '' }
-      const response = await ask(`${apiUrl}/repos/${repository}/issues`, 'POST', body)
-      return toIssue(await issueOutput.validate(await response.json()))
+      const response = await ask(`${apiUrl}/repos/${name}/issues`, 'POST', body)
+      return toIssue(await read(response, issueOutput))
     },
 
-    async updateIssue(repository, number, changes) {
-      const address = `${apiUrl}/repos/${repository}/issues/${number}`
+    async updateIssue({ name }, number, changes) {
+      const address = `${apiUrl}/repos/${name}/issues/${number}`
       const response = await ask(address, 'PATCH', toBody(changes))
-      return toIssue(await issueOutput.validate(await response.json()))
+      return toIssue(await read(response, issueOutput))
     },
   }
 }
@@ -153,11 +134,6 @@ function toIssue(one: Infer<typeof issueOutput>): Issue {
   }
 }
 
-/** As Crew keeps a text. PostgreSQL has no place for a null character. */
-function clean(text: string): string {
-  return text.replaceAll('\r\n', '\n').replaceAll('\0', '').trim()
-}
-
 function toBody({ title, description, open, dropped }: IssueChanges) {
   return {
     title,
@@ -173,24 +149,4 @@ function toBody({ title, description, open, dropped }: IssueChanges) {
 /** https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api */
 function nextPage({ headers }: Response): string | undefined {
   return headers.get('link')?.match(/<([^>]+)>; rel="next"/)?.[1]
-}
-
-function refusalFor({ status, headers }: Response): Refusal {
-  if (status === HttpStatus.Unauthorized) {
-    return new Refusal('token_refused', 'GitHub refused the token')
-  }
-  const limited = headers.get('x-ratelimit-remaining') === '0' || headers.has('retry-after')
-  if (status === HttpStatus.TooManyRequests || (status === HttpStatus.Forbidden && limited)) {
-    return new Refusal('platform_busy', 'GitHub asks to wait')
-  }
-  if (status === HttpStatus.Forbidden) {
-    return new Refusal('token_forbidden', 'The token does not allow this')
-  }
-  if (status === HttpStatus.NotFound) {
-    return new Refusal('repository_missing', 'GitHub does not find this, or hides it')
-  }
-  if (status === HttpStatus.Gone) {
-    return new Refusal('issue_gone', 'This was deleted from GitHub')
-  }
-  return new Refusal('platform_failed', `GitHub answered ${status}`)
 }

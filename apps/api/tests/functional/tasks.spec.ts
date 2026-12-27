@@ -162,7 +162,7 @@ test.group('Tasks', (group) => {
     const { browser, tasks } = await withProject()
     for (const wrong of [
       { title: ' ' },
-      { title: 'x'.repeat(257) },
+      { title: 'x'.repeat(256) },
       { priority: 'now' },
       { criteria: [' '] },
       { criteria: Array.from({ length: 51 }, () => 'x') },

@@ -21,7 +21,8 @@ export interface ApiDefinition {
   }
   connections: {
     index: typeof routes['connections.index']
-    store: typeof routes['connections.store']
+    github: typeof routes['connections.github']
+    gitlab: typeof routes['connections.gitlab']
     destroy: typeof routes['connections.destroy']
     repositories: typeof routes['connections.repositories']
   }

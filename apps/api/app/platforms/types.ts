@@ -1,11 +1,14 @@
 export type Repository = {
   id: string
-  /** With its owner, such as `Eldenn/coreloom-crew`. */
+  /** With its owner or its groups, such as `Eldenn/coreloom-crew`. */
   name: string
   url: string
   description: string | null
   private: boolean
 }
+
+/** GitHub finds a repository by its name, GitLab by its id. */
+export type RepositoryRef = Pick<Repository, 'id' | 'name'>
 
 export type Issue = {
   number: number
@@ -13,7 +16,7 @@ export type Issue = {
   title: string
   description: string | null
   open: boolean
-  /** Closed because nobody will do it. */
+  /** Closed because nobody will do it. GitLab does not say. */
   dropped: boolean
 }
 
@@ -25,9 +28,12 @@ export interface PlatformClient {
   login(): Promise<string>
   repositories(): Promise<Repository[]>
   /** Also gives the time over there: this machine may be late. */
-  repository(name: string): Promise<{ repository: Repository; readAt: Date }>
+  repository(ref: RepositoryRef): Promise<{ repository: Repository; readAt: Date }>
   /** From the first one created, by pages. With `since`, only the ones that changed after. */
-  issues(repository: string, since: Date | null): AsyncGenerator<Issue[]>
-  createIssue(repository: string, issue: Pick<Issue, 'title' | 'description'>): Promise<Issue>
-  updateIssue(repository: string, number: number, changes: IssueChanges): Promise<Issue>
+  issues(repository: RepositoryRef, since: Date | null): AsyncGenerator<Issue[]>
+  createIssue(
+    repository: RepositoryRef,
+    issue: Pick<Issue, 'title' | 'description'>,
+  ): Promise<Issue>
+  updateIssue(repository: RepositoryRef, number: number, changes: IssueChanges): Promise<Issue>
 }
