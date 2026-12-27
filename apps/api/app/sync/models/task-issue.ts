@@ -6,4 +6,7 @@ import { TaskIssueSchema } from '#database/schema'
 export default class TaskIssue extends TaskIssueSchema {
   @column()
   declare platform: Platform
+
+  @column()
+  declare labels: string[]
 }

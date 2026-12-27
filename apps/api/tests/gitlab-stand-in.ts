@@ -6,6 +6,7 @@ type FakeIssue = {
   web_url: string
   title: string
   description: string | null
+  labels: string[]
   state: 'opened' | 'closed'
   updated_at: string
 }
@@ -58,6 +59,7 @@ export class FakeGitlab {
       iid,
       web_url: `${this.url}/${path}/-/issues/${iid}`,
       description: null,
+      labels: [],
       state: 'opened',
       updated_at: new Date().toISOString(),
       ...issue,
@@ -96,7 +98,11 @@ export class FakeGitlab {
     if (!project) return { status: 404 }
     if (rest === '') return { status: 200, body: this.#show(project) }
 
-    const sent = typeof body === 'object' ? { ...body } : {}
+    const written = typeof body === 'object' ? { ...body } : {}
+    // Written as one text, read as a list.
+    const names = 'labels' in written ? String(written.labels) : undefined
+    const labels = names?.split(',').filter((name) => name !== '')
+    const sent = { ...written, ...(labels && { labels }) }
     if (method === 'POST' && 'title' in sent) {
       return { status: 201, body: this.open(project, { ...sent, title: String(sent.title) }) }
     }

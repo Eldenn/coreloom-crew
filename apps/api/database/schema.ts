@@ -105,12 +105,14 @@ export class TaskCriterionSchema extends BaseModel {
 }
 
 export class TaskIssueSchema extends BaseModel {
-  static $columns = ['description', 'id', 'number', 'open', 'platform', 'projectId', 'repositoryId', 'server', 'taskId', 'title', 'url'] as const
+  static $columns = ['description', 'id', 'labels', 'number', 'open', 'platform', 'projectId', 'repositoryId', 'server', 'taskId', 'title', 'url'] as const
   $columns = TaskIssueSchema.$columns
   @column()
   declare description: string | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare labels: any
   @column()
   declare number: number
   @column()
@@ -132,7 +134,7 @@ export class TaskIssueSchema extends BaseModel {
 }
 
 export class TaskSchema extends BaseModel {
-  static $columns = ['createdAt', 'description', 'id', 'number', 'position', 'priority', 'projectId', 'state', 'title', 'updatedAt', 'version'] as const
+  static $columns = ['createdAt', 'description', 'id', 'labels', 'number', 'position', 'priority', 'projectId', 'state', 'title', 'updatedAt', 'version'] as const
   $columns = TaskSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -140,6 +142,8 @@ export class TaskSchema extends BaseModel {
   declare description: string | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare labels: any
   @column()
   declare number: number
   @column()

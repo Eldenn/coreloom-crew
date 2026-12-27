@@ -5,7 +5,7 @@ import { lastPosition } from '#app/tasks/services/place-task'
 /** Gives a task the next number of its project, which its transaction must have locked. */
 export async function addTask(
   project: Project,
-  task: Partial<Pick<Task, 'title' | 'description' | 'priority' | 'state'>>,
+  task: Partial<Pick<Task, 'title' | 'description' | 'priority' | 'labels' | 'state'>>,
 ): Promise<Task> {
   const number = project.lastTaskNumber + 1
   await project.merge({ lastTaskNumber: number }).save()

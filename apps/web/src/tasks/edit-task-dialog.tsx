@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { refusalOf, type Task, taskQuery, tasksQuery, updateTask } from '@/lib/api'
+import { refusalOf, type Task, taskQuery, tasksKey, updateTask } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
 import { TaskForm } from './task-form'
 
@@ -55,7 +55,7 @@ function EditTaskForm({
     onSuccess: async (saved) => {
       queryClient.setQueryData(query.queryKey, saved)
       onSaved()
-      await queryClient.invalidateQueries({ queryKey: tasksQuery(projectId).queryKey, exact: true })
+      await queryClient.invalidateQueries({ queryKey: tasksKey(projectId) })
     },
     onError: async (failure) => {
       // They are told: saving again is their choice.

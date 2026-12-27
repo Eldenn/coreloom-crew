@@ -17,13 +17,14 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import {
+  boardQuery,
   deleteTask,
   moveTask,
   publishTask,
   setCriteria,
   type Task,
   taskQuery,
-  tasksQuery,
+  tasksKey,
   updateTask,
 } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
@@ -31,6 +32,7 @@ import { PLATFORM_NAMES } from '@/platforms/platforms'
 import { useSource } from '@/sync/use-source'
 import { Criteria } from './criteria'
 import { EditTaskDialog } from './edit-task-dialog'
+import { Labels } from './labels'
 import { isPriority, isState, PRIORITIES, STATES } from './states'
 import { useTaskChange } from './use-task-change'
 
@@ -88,6 +90,17 @@ export function TaskView({
               }
             />
           </div>
+          <Labels
+            projectId={projectId}
+            labels={task.labels}
+            onChange={({ added, removed }) =>
+              change('details', (latest) =>
+                updateTask(projectId, latest, {
+                  labels: [...latest.labels, ...added].filter((one) => !removed.includes(one)),
+                }),
+              )
+            }
+          />
           {task.issue ? (
             <a
               href={task.issue.url}
@@ -187,12 +200,19 @@ function DeleteTask({
   const { mutate, isPending, isError } = useMutation({
     mutationFn: () => deleteTask(projectId, task.number),
     onSuccess: async () => {
-      queryClient.setQueryData(tasksQuery(projectId).queryKey, (tasks) =>
-        tasks?.filter(({ number }) => number !== task.number),
+      queryClient.setQueryData(
+        boardQuery(projectId).queryKey,
+        (board) =>
+          board && {
+            ...board,
+            total: board.total - 1,
+            tasks: board.tasks.filter(({ number }) => number !== task.number),
+          },
       )
       await onDeleted()
       // After the page of the task is gone: it would ask for it again.
       queryClient.removeQueries({ queryKey: taskQuery(projectId, String(task.number)).queryKey })
+      await queryClient.invalidateQueries({ queryKey: tasksKey(projectId) })
     },
   })
   return (

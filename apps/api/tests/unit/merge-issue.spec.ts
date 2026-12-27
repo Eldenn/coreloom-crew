@@ -1,7 +1,7 @@
 import { test } from '@japa/runner'
 import { changesFor, mergeIssue } from '#app/sync/services/merge-issue'
 
-const TEXTS = { title: 'Sign in', description: null }
+const TEXTS = { title: 'Sign in', description: null, labels: ['bug', 'web'] }
 const TASK = { ...TEXTS, state: 'in_review' as const }
 const KNOWN = { ...TEXTS, open: true }
 const ISSUE = { ...TEXTS, number: 1, url: '', open: true, dropped: false }
@@ -17,6 +17,18 @@ test.group('An issue and its task', () => {
     const issue = { ...ISSUE, description: 'Changed there' }
     assert.deepEqual(mergeIssue(task, KNOWN, issue), { description: 'Changed there' })
     assert.deepEqual(changesFor(task, KNOWN), { title: 'Changed here' })
+  })
+
+  test('each add and remove their own labels', ({ assert }) => {
+    const task = { ...TASK, labels: ['bug', 'here', 'web'] }
+    const issue = { ...ISSUE, labels: ['bug', 'there'] }
+    assert.deepEqual(mergeIssue(task, KNOWN, issue), { labels: ['bug', 'here', 'there'] })
+    assert.deepEqual(changesFor(task, KNOWN), { labels: ['bug', 'here', 'web'] })
+    // Already done on this side.
+    assert.deepEqual(
+      mergeIssue({ ...TASK, labels: ['bug'] }, KNOWN, { ...ISSUE, labels: ['bug'] }),
+      {},
+    )
   })
 
   test('agree on the platform when both changed', ({ assert }) => {

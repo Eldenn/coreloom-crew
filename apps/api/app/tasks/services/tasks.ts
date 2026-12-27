@@ -2,7 +2,6 @@ import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import type { Infer } from '@vinejs/vine/types'
 import Project from '#app/projects/models/project'
-import { findProject } from '#app/projects/services/projects'
 import { Refusal } from '#app/shared/exceptions/refusal'
 import { changesFor } from '#app/sync/services/merge-issue'
 import { syncSoon } from '#app/sync/services/sync-queue'
@@ -10,6 +9,7 @@ import type { TaskState } from '#app/tasks/constants/task'
 import Task from '#app/tasks/models/task'
 import { addTask } from '#app/tasks/services/add-task'
 import { lastPosition, positionAfter } from '#app/tasks/services/place-task'
+import { tidyLabels } from '#app/tasks/services/tidy-labels'
 import type {
   createTaskInput,
   moveTaskInput,
@@ -19,11 +19,6 @@ import type {
 import type User from '#app/users/models/user'
 
 type Criterion = Infer<typeof taskCriteriaInput>['criteria'][number]
-
-export async function listTasks(user: User, projectId: number): Promise<Task[]> {
-  const project = await findProject(user, projectId)
-  return Task.query().where('projectId', project.id).preload('criteria').orderBy('number', 'desc')
-}
 
 /** A task of one of someone's own projects. The one of someone else does not exist for them. */
 export async function findTask(
@@ -46,7 +41,13 @@ export async function findTask(
 export async function createTask(
   user: User,
   projectId: number,
-  { title, description = null, priority = 'normal', criteria = [] }: Infer<typeof createTaskInput>,
+  {
+    title,
+    description = null,
+    priority = 'normal',
+    labels = [],
+    criteria = [],
+  }: Infer<typeof createTaskInput>,
 ): Promise<Task> {
   return db.transaction(async (trx) => {
     // Locks the project until the end: two tasks created at once never get the same number.
@@ -55,7 +56,12 @@ export async function createTask(
       .forUpdate()
       .first()
     if (!project) throw new Refusal('not_found', 'This project does not exist')
-    const task = await addTask(project, { title, description, priority })
+    const task = await addTask(project, {
+      title,
+      description,
+      priority,
+      labels: tidyLabels(labels),
+    })
     await writeCriteria(
       task,
       criteria.map((text) => ({ text, checked: false })),
@@ -69,10 +75,10 @@ export async function updateTask(
   user: User,
   projectId: number,
   number: number,
-  { version, ...changes }: Infer<typeof updateTaskInput>,
+  { version, labels, ...changes }: Infer<typeof updateTaskInput>,
 ): Promise<Task> {
   return changeTask(user, projectId, number, version, async (task) => {
-    task.merge(changes)
+    task.merge({ ...changes, ...(labels && { labels: tidyLabels(labels) }) })
   })
 }
 

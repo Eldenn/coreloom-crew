@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { sourceQuery, tasksQuery } from '@/lib/api'
+import { sourceQuery, tasksKey } from '@/lib/api'
 
 const WHILE_SYNCING = 1000
 const OTHERWISE = 60_000
@@ -16,7 +16,7 @@ export function useSource(projectId: string) {
   const syncedAt = source?.syncedAt
   // biome-ignore lint/correctness/useExhaustiveDependencies: both say that there is something new.
   useEffect(() => {
-    void queryClient.invalidateQueries({ queryKey: tasksQuery(projectId).queryKey })
+    void queryClient.invalidateQueries({ queryKey: tasksKey(projectId) })
   }, [queryClient, projectId, syncing, syncedAt])
   return source
 }

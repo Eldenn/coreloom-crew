@@ -12,6 +12,9 @@ export default class Task extends TaskSchema {
   @column()
   declare priority: TaskPriority
 
+  @column()
+  declare labels: string[]
+
   @hasMany(() => TaskCriterion, { onQuery: (query) => query.orderBy('position') })
   declare criteria: HasMany<typeof TaskCriterion>
 

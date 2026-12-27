@@ -247,6 +247,30 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['sync']>>>
     }
   }
+  'board': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/projects/:id/board'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['board']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['board']>>>
+    }
+  }
+  'labels': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/projects/:id/labels'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['labels']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['labels']>>>
+    }
+  }
   'tasks.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/projects/:id/tasks'
@@ -254,9 +278,9 @@ export interface Registry {
       body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#app/tasks/validators/tasks-input').listTasksInput)>>
       response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'tasks.store': {

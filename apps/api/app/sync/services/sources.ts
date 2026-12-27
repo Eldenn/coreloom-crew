@@ -90,6 +90,7 @@ export async function publishTask(user: User, projectId: number, number: number)
         url: issue.url,
         title: issue.title,
         description: issue.description,
+        labels: issue.labels,
         open: issue.open,
       },
       { client: trx },

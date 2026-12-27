@@ -82,8 +82,8 @@ test('takes a task from a draft to done', async ({ page }) => {
   await expect(state).toHaveValue('done')
   await page.reload()
   await expect(state).toHaveValue('done')
-  await page.goto(page.url().replace(/\/tasks\/1$/, '/list'))
-  await expect(page.getByRole('heading', { name: 'Closed 1' })).toBeVisible()
+  await page.goto(page.url().replace(/\/tasks\/1$/, '/list?state=closed'))
+  await expect(page.getByRole('heading', { name: '1 task', exact: true })).toBeVisible()
 })
 
 test('never replaces what changed elsewhere without a word', async ({ page }) => {

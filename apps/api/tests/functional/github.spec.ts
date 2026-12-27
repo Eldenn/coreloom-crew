@@ -146,6 +146,22 @@ test.group('GitHub', (group) => {
     assert.lengthOf(github.writes, 2)
   })
 
+  test('and Crew share their labels', async ({ assert }) => {
+    github.open(APP, { title: 'First', labels: [{ name: 'web' }, { name: 'bug' }] })
+    const { browser, path, sync } = await linked()
+    const labels = async () => (await Task.firstOrFail()).labels
+    assert.deepEqual(await labels(), ['bug', 'web'])
+    assert.deepEqual(github.writes, [])
+
+    await browser.call('PATCH', `${path}/tasks/1`, { version: 1, labels: ['web', 'api'] })
+    await syncQueue.idle()
+    assert.deepEqual(github.writes.at(-1)?.body, { labels: ['api', 'web'] })
+    github.edit(APP, 1, { labels: [{ name: 'web' }, { name: 'api' }, { name: 'soon' }] })
+    await sync()
+    assert.deepEqual(await labels(), ['api', 'soon', 'web'])
+    assert.lengthOf(github.writes, 1)
+  })
+
   test('sends later what could not be sent', async ({ assert }) => {
     github.open(APP, { title: 'First' })
     const { browser, path, sync } = await linked()
@@ -186,7 +202,11 @@ test.group('GitHub', (group) => {
 
   test('gets the issue of a task from Crew, when asked', async ({ assert }) => {
     const { browser, path } = await linked()
-    await browser.call('POST', `${path}/tasks`, { title: 'From Crew', description: 'Text' })
+    await browser.call('POST', `${path}/tasks`, {
+      title: 'From Crew',
+      description: 'Text',
+      labels: ['web'],
+    })
     await syncQueue.idle()
     assert.deepEqual(github.writes, [])
 
@@ -195,7 +215,10 @@ test.group('GitHub', (group) => {
     assert.containSubset(first.body, { task: { issue: { number: 1 } } })
     await syncQueue.idle()
     assert.deepEqual(github.writes, [
-      { request: `POST /repos/${APP}/issues`, body: { title: 'From Crew', body: 'Text' } },
+      {
+        request: `POST /repos/${APP}/issues`,
+        body: { title: 'From Crew', body: 'Text', labels: ['web'] },
+      },
     ])
     assert.deepEqual(await tasks(), [[1, 'From Crew', 'draft']])
   })

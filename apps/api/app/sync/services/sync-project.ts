@@ -62,12 +62,12 @@ async function receiveIssue(
     const source = await ProjectSource.query({ client: trx }).where('id', id).forUpdate().first()
     if (!project || !source) throw new Unlinked()
 
-    const { number, url, title, description, open } = issue
+    const { number, url, title, description, labels, open } = issue
     const identity = { projectId, platform, server, repositoryId, number }
     const known = await TaskIssue.query({ client: trx }).where(identity).first()
-    const news = { url, title, description, open }
+    const news = { url, title, description, labels, open }
     if (!known) {
-      const task = await addTask(project, { title, description, state: stateOf(issue) })
+      const task = await addTask(project, { title, description, labels, state: stateOf(issue) })
       await TaskIssue.create({ ...identity, ...news, taskId: task.id }, { client: trx })
       return
     }
@@ -79,6 +79,7 @@ async function receiveIssue(
     known.merge({
       ...(sent.title !== undefined && { title: sent.title }),
       ...(sent.description !== undefined && { description: sent.description }),
+      ...(sent.labels !== undefined && { labels: sent.labels }),
       ...(sent.open !== undefined && { open: sent.open }),
     })
     task.merge(mergeIssue(task, known, issue))
@@ -132,8 +133,10 @@ function changedTasks({
       'task_issues.server': connection.server,
     })
     .whereRaw(
-      `(tasks.title, tasks.description, tasks.state not in ('done', 'canceled'))
-        is distinct from (task_issues.title, task_issues.description, task_issues.open)`,
+      `(tasks.title, tasks.description, tasks.labels, tasks.state not in ('done', 'canceled'))
+        is distinct from (
+          task_issues.title, task_issues.description, task_issues.labels, task_issues.open
+        )`,
     )
     .orderBy('task_issues.number')
 }
