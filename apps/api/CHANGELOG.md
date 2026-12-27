@@ -1,5 +1,16 @@
 # @coreloom-crew/api
 
+## 0.2.0
+
+### Minor Changes
+
+- 3ec2346: Say which tasks to finish before another one: it shows as blocked until then, and cannot begin. Keep links to other pages on a task, and see how many tasks are open and blocked in each project.
+- f20fdb1: Search the tasks of a project, filter them by state, priority or label, and put them in order: the address keeps it all. Tasks have labels, shared with the issues of GitHub and GitLab.
+
+### Patch Changes
+
+- 602c62f: Keep every change made to the acceptance criteria: one made while another was being saved was lost.
+
 ## 0.1.0
 
 ### Minor Changes
