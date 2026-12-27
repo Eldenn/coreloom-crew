@@ -42,6 +42,7 @@ export interface ApiDefinition {
     destroy: typeof routes['tasks.destroy']
     move: typeof routes['tasks.move']
     criteria: typeof routes['tasks.criteria']
+    dependencies: typeof routes['tasks.dependencies']
     publish: typeof routes['tasks.publish']
   }
 }

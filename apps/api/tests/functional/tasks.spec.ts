@@ -28,7 +28,11 @@ const WRITTEN = {
   priority: 'normal',
   version: 1,
   labels: [],
+  blocked: false,
+  links: [],
   criteria: [],
+  requires: [],
+  requiredBy: [],
   issue: null,
 }
 
@@ -66,6 +70,7 @@ test.group('Tasks', (group) => {
           position: 2,
           version: 1,
           labels: [],
+          blocked: false,
           criteria: { total: 1, checked: 0 },
         },
         {
@@ -76,6 +81,7 @@ test.group('Tasks', (group) => {
           position: 1,
           version: 2,
           labels: [],
+          blocked: false,
           criteria: { total: 0, checked: 0 },
         },
       ],

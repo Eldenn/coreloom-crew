@@ -16,6 +16,7 @@ export async function addTask(
     {
       state: 'draft',
       priority: 'normal',
+      links: [],
       ...task,
       projectId: project.id,
       number,

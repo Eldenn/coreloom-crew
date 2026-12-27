@@ -4,7 +4,7 @@ import { refusalOf, type Task, taskQuery, tasksKey } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
 import { whyNot } from '@/lib/refusals'
 
-type Part = 'details' | 'criteria'
+type Part = 'details' | 'criteria' | 'dependencies' | 'links'
 
 type Change = {
   part: Part

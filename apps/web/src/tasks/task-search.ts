@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { PRIORITIES, STATES } from './states'
 
-export const STATE_FILTERS = ['open', 'closed', 'all', ...STATES] as const
+export const STATE_FILTERS = ['open', 'blocked', 'closed', 'all', ...STATES] as const
 export const SORTS = ['newest', 'oldest', 'updated', 'priority'] as const
 
 /** The search of the list, in its address: to reload it, share it or go back to it. */

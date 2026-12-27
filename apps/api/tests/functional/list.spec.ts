@@ -74,7 +74,7 @@ test.group('The list of the tasks', (group) => {
     ] as const) {
       assert.deepEqual(await find(search), found, JSON.stringify(search))
     }
-    for (const wrong of ['state=blocked', 'page=0', 'sort=size', `search=${'x'.repeat(201)}`]) {
+    for (const wrong of ['state=waiting', 'page=0', 'sort=size', `search=${'x'.repeat(201)}`]) {
       assert.equal((await browser.call('GET', `${path}/tasks?${wrong}`)).status, 422)
     }
     assert.deepEqual((await browser.call('GET', `${path}/labels`)).body, {

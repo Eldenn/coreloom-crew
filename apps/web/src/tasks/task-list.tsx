@@ -1,19 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { ListChecksIcon } from 'lucide-react'
 import { useId } from 'react'
-import { Badge, BadgeDot } from '@/components/ui/badge'
+import { Badge } from '@/components/ui/badge'
 import type { Project, TaskSummary } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
-import type { TaskState } from './states'
-
-const VARIANTS = {
-  draft: 'secondary',
-  ready: 'default',
-  in_progress: 'warning',
-  in_review: 'warning',
-  done: 'success',
-  canceled: 'secondary',
-} as const satisfies Record<TaskState, string>
+import { StateBadge } from './state-badge'
 
 export function TaskList({
   project,
@@ -34,7 +25,7 @@ export function TaskList({
       </h2>
       {tasks.length > 0 && (
         <ul className="overflow-hidden rounded-lg border border-border bg-card">
-          {tasks.map(({ number, title: name, state, priority, labels, criteria }) => (
+          {tasks.map(({ number, title: name, state, priority, labels, blocked, criteria }) => (
             <li
               key={number}
               className="relative flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border-subtle px-4 py-3 last:border-b-0 focus-within:bg-accent hover:bg-accent"
@@ -67,10 +58,8 @@ export function TaskList({
                     {t.priorities[priority]}
                   </Badge>
                 )}
-                <Badge variant={VARIANTS[state]}>
-                  <BadgeDot />
-                  {t.states[state]}
-                </Badge>
+                {blocked && <Badge variant="destructive">{t.blocked}</Badge>}
+                <StateBadge state={state} />
               </span>
             </li>
           ))}

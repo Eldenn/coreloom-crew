@@ -33,6 +33,7 @@ export type ScannedRoutes = {
     'tasks.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'tasks.move': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'tasks.criteria': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'tasks.dependencies': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'tasks.publish': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }
   GET: {
@@ -89,6 +90,7 @@ export type ScannedRoutes = {
   PUT: {
     'source.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.criteria': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'tasks.dependencies': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }
   OPTIONS: {
   }

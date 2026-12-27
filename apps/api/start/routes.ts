@@ -59,6 +59,9 @@ router
             router.delete('/:number', [TasksController, 'destroy']).as('destroy')
             router.post('/:number/move', [TasksController, 'move']).as('move')
             router.put('/:number/criteria', [TasksController, 'criteria']).as('criteria')
+            router
+              .put('/:number/dependencies', [TasksController, 'dependencies'])
+              .as('dependencies')
             router.post('/:number/issue', [SourcesController, 'publish']).as('publish')
           })
           .prefix('/projects/:id/tasks')

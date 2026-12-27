@@ -104,6 +104,15 @@ export class TaskCriterionSchema extends BaseModel {
   declare text: string
 }
 
+export class TaskDependencySchema extends BaseModel {
+  static $columns = ['requiredId', 'taskId'] as const
+  $columns = TaskDependencySchema.$columns
+  @column()
+  declare requiredId: number
+  @column({ isPrimary: true })
+  declare taskId: number
+}
+
 export class TaskIssueSchema extends BaseModel {
   static $columns = ['description', 'id', 'labels', 'number', 'open', 'platform', 'projectId', 'repositoryId', 'server', 'taskId', 'title', 'url'] as const
   $columns = TaskIssueSchema.$columns
@@ -134,7 +143,7 @@ export class TaskIssueSchema extends BaseModel {
 }
 
 export class TaskSchema extends BaseModel {
-  static $columns = ['createdAt', 'description', 'id', 'labels', 'number', 'position', 'priority', 'projectId', 'state', 'title', 'updatedAt', 'version'] as const
+  static $columns = ['createdAt', 'description', 'id', 'labels', 'links', 'number', 'position', 'priority', 'projectId', 'state', 'title', 'updatedAt', 'version'] as const
   $columns = TaskSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -144,6 +153,8 @@ export class TaskSchema extends BaseModel {
   declare id: number
   @column()
   declare labels: any
+  @column()
+  declare links: any
   @column()
   declare number: number
   @column()

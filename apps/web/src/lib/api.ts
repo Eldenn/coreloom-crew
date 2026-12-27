@@ -45,6 +45,8 @@ const refusalOutput = z.object({
     'stale',
     'criteria_required',
     'criteria_unchecked',
+    'dependencies_open',
+    'dependency_loop',
     'token_refused',
     'token_forbidden',
     'repository_missing',
@@ -125,7 +127,7 @@ export const createTask = async (id: string, body: { title: string; description:
 export const updateTask = async (
   id: string,
   { number, version }: Read,
-  changes: Partial<Pick<Task, 'title' | 'description' | 'priority' | 'labels'>>,
+  changes: Partial<Pick<Task, 'title' | 'description' | 'priority' | 'labels' | 'links'>>,
 ) => (await client.api.tasks.update({ params: { id, number }, body: { version, ...changes } })).task
 /** `after` is the number of the task above it in the board, or null for the top. */
 export const moveTask = async (
@@ -139,6 +141,14 @@ export const setCriteria = async (
   { number, version }: Read,
   criteria: Task['criteria'],
 ) => (await client.api.tasks.criteria({ params: { id, number }, body: { version, criteria } })).task
+/** `requires` holds the numbers of the tasks to finish before it. */
+export const requireTasks = async (id: string, { number, version }: Read, requires: number[]) =>
+  (
+    await client.api.tasks.dependencies({
+      params: { id, number },
+      body: { version, requires },
+    })
+  ).task
 export const deleteTask = (id: string, number: number) =>
   client.api.tasks.destroy({ params: { id, number } })
 

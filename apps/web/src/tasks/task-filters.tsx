@@ -38,6 +38,7 @@ export function TaskFilters({
         value={search.state ?? 'open'}
         options={[
           ['open', t.stateFilters.open],
+          ['blocked', t.stateFilters.blocked],
           ['closed', t.stateFilters.closed],
           ['all', t.stateFilters.all],
           ...STATES.map((value): Option => [value, t.states[value]]),

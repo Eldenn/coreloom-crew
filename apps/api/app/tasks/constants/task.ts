@@ -12,3 +12,7 @@ export type TaskState = (typeof TASK_STATES)[number]
 
 export const TASK_PRIORITIES = ['urgent', 'high', 'normal', 'low'] as const
 export type TaskPriority = (typeof TASK_PRIORITIES)[number]
+
+export function isOpen(state: TaskState): boolean {
+  return state !== 'done' && state !== 'canceled'
+}

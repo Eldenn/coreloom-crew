@@ -8,6 +8,8 @@ const STATUS = {
   stale: 409,
   criteria_required: 422,
   criteria_unchecked: 422,
+  dependencies_open: 422,
+  dependency_loop: 422,
   // From GitHub. Never 401, which says that people left Crew.
   token_refused: 422,
   token_forbidden: 422,
