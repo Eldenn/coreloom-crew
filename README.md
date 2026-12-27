@@ -2,8 +2,8 @@
 
 Projects and tasks, for people and later for their teams of agents.
 
-**Status: just started.** People can sign in with [Coreloom Auth](https://github.com/Eldenn/coreloom-auth),
-and find nothing yet: projects, then tasks come next. It will be installed from [Coreloom Hub](https://github.com/Eldenn/coreloom-hub).
+**Status: just started.** People sign in with [Coreloom Auth](https://github.com/Eldenn/coreloom-auth) and
+create their projects. Tasks come next, then their link with GitHub and GitLab. It will be installed from [Coreloom Hub](https://github.com/Eldenn/coreloom-hub).
 
 ## Develop
 

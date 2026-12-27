@@ -4,6 +4,8 @@
 // gzipped). Same API as upstream: when a new component needs a group, copy it from there.
 import * as React from 'react'
 
+type Text = React.ReactNode
+
 const en = {
   common: {
     close: 'Close',
@@ -12,6 +14,23 @@ const en = {
     noResults: 'No results.',
     menu: 'Menu',
     openMenu: 'Open menu',
+  },
+  form: {
+    errorTitle: 'Couldn’t save',
+    invalidFields: (n: number) =>
+      n === 1 ? '1 field needs attention.' : `${n} fields need attention.`,
+  },
+  settings: {
+    title: 'Settings',
+    sections: 'Settings sections',
+    save: 'Save changes',
+    dangerZone: 'Danger zone',
+    typeToConfirm: (name: Text): Text => (
+      <>
+        Type <span className="font-mono text-foreground">{name}</span> to confirm
+      </>
+    ),
+    cannotUndo: 'This can’t be undone.',
   },
   appShell: {
     search: 'Search or jump to…',
@@ -63,6 +82,23 @@ const fr: Messages = {
     noResults: 'Aucun résultat.',
     menu: 'Menu',
     openMenu: 'Ouvrir le menu',
+  },
+  form: {
+    errorTitle: 'Enregistrement impossible',
+    invalidFields: (n: number) =>
+      n === 1 ? '1 champ est à corriger.' : `${n} champs sont à corriger.`,
+  },
+  settings: {
+    title: 'Paramètres',
+    sections: 'Sections des paramètres',
+    save: 'Enregistrer',
+    dangerZone: 'Zone de danger',
+    typeToConfirm: (name) => (
+      <>
+        Saisissez <span className="font-mono text-foreground">{name}</span> pour confirmer
+      </>
+    ),
+    cannotUndo: 'Cette action est irréversible.',
   },
   appShell: {
     search: 'Rechercher ou aller à…',

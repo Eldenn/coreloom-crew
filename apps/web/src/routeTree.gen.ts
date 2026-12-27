@@ -13,6 +13,10 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedIndexRouteImport } from './routes/_authed.index'
 import { Route as AuthedProjectsRouteImport } from './routes/_authed.projects'
+import { Route as AuthedProjectsIndexRouteImport } from './routes/_authed.projects.index'
+import { Route as AuthedProjectsIdRouteImport } from './routes/_authed.projects.$id'
+import { Route as AuthedProjectsIdIndexRouteImport } from './routes/_authed.projects.$id.index'
+import { Route as AuthedProjectsIdSettingsRouteImport } from './routes/_authed.projects.$id.settings'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -33,30 +37,77 @@ const AuthedProjectsRoute = AuthedProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedProjectsIndexRoute = AuthedProjectsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedProjectsRoute,
+} as any)
+const AuthedProjectsIdRoute = AuthedProjectsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AuthedProjectsRoute,
+} as any)
+const AuthedProjectsIdIndexRoute = AuthedProjectsIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedProjectsIdRoute,
+} as any)
+const AuthedProjectsIdSettingsRoute =
+  AuthedProjectsIdSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthedProjectsIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
-  '/projects': typeof AuthedProjectsRoute
+  '/projects': typeof AuthedProjectsRouteWithChildren
+  '/projects/$id': typeof AuthedProjectsIdRouteWithChildren
+  '/projects/': typeof AuthedProjectsIndexRoute
+  '/projects/$id/settings': typeof AuthedProjectsIdSettingsRoute
+  '/projects/$id/': typeof AuthedProjectsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
-  '/projects': typeof AuthedProjectsRoute
   '/': typeof AuthedIndexRoute
+  '/projects': typeof AuthedProjectsIndexRoute
+  '/projects/$id/settings': typeof AuthedProjectsIdSettingsRoute
+  '/projects/$id': typeof AuthedProjectsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
-  '/_authed/projects': typeof AuthedProjectsRoute
+  '/_authed/projects': typeof AuthedProjectsRouteWithChildren
   '/_authed/': typeof AuthedIndexRoute
+  '/_authed/projects/$id': typeof AuthedProjectsIdRouteWithChildren
+  '/_authed/projects/': typeof AuthedProjectsIndexRoute
+  '/_authed/projects/$id/settings': typeof AuthedProjectsIdSettingsRoute
+  '/_authed/projects/$id/': typeof AuthedProjectsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/projects'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/projects'
+    | '/projects/$id'
+    | '/projects/'
+    | '/projects/$id/settings'
+    | '/projects/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/projects' | '/'
-  id: '__root__' | '/_authed' | '/login' | '/_authed/projects' | '/_authed/'
+  to: '/login' | '/' | '/projects' | '/projects/$id/settings' | '/projects/$id'
+  id:
+    | '__root__'
+    | '/_authed'
+    | '/login'
+    | '/_authed/projects'
+    | '/_authed/'
+    | '/_authed/projects/$id'
+    | '/_authed/projects/'
+    | '/_authed/projects/$id/settings'
+    | '/_authed/projects/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -94,16 +145,71 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedProjectsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/projects/': {
+      id: '/_authed/projects/'
+      path: '/'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof AuthedProjectsIndexRouteImport
+      parentRoute: typeof AuthedProjectsRoute
+    }
+    '/_authed/projects/$id': {
+      id: '/_authed/projects/$id'
+      path: '/$id'
+      fullPath: '/projects/$id'
+      preLoaderRoute: typeof AuthedProjectsIdRouteImport
+      parentRoute: typeof AuthedProjectsRoute
+    }
+    '/_authed/projects/$id/': {
+      id: '/_authed/projects/$id/'
+      path: '/'
+      fullPath: '/projects/$id/'
+      preLoaderRoute: typeof AuthedProjectsIdIndexRouteImport
+      parentRoute: typeof AuthedProjectsIdRoute
+    }
+    '/_authed/projects/$id/settings': {
+      id: '/_authed/projects/$id/settings'
+      path: '/settings'
+      fullPath: '/projects/$id/settings'
+      preLoaderRoute: typeof AuthedProjectsIdSettingsRouteImport
+      parentRoute: typeof AuthedProjectsIdRoute
+    }
   }
 }
 
+interface AuthedProjectsIdRouteChildren {
+  AuthedProjectsIdSettingsRoute: typeof AuthedProjectsIdSettingsRoute
+  AuthedProjectsIdIndexRoute: typeof AuthedProjectsIdIndexRoute
+}
+
+const AuthedProjectsIdRouteChildren: AuthedProjectsIdRouteChildren = {
+  AuthedProjectsIdSettingsRoute: AuthedProjectsIdSettingsRoute,
+  AuthedProjectsIdIndexRoute: AuthedProjectsIdIndexRoute,
+}
+
+const AuthedProjectsIdRouteWithChildren =
+  AuthedProjectsIdRoute._addFileChildren(AuthedProjectsIdRouteChildren)
+
+interface AuthedProjectsRouteChildren {
+  AuthedProjectsIdRoute: typeof AuthedProjectsIdRouteWithChildren
+  AuthedProjectsIndexRoute: typeof AuthedProjectsIndexRoute
+}
+
+const AuthedProjectsRouteChildren: AuthedProjectsRouteChildren = {
+  AuthedProjectsIdRoute: AuthedProjectsIdRouteWithChildren,
+  AuthedProjectsIndexRoute: AuthedProjectsIndexRoute,
+}
+
+const AuthedProjectsRouteWithChildren = AuthedProjectsRoute._addFileChildren(
+  AuthedProjectsRouteChildren,
+)
+
 interface AuthedRouteChildren {
-  AuthedProjectsRoute: typeof AuthedProjectsRoute
+  AuthedProjectsRoute: typeof AuthedProjectsRouteWithChildren
   AuthedIndexRoute: typeof AuthedIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
-  AuthedProjectsRoute: AuthedProjectsRoute,
+  AuthedProjectsRoute: AuthedProjectsRouteWithChildren,
   AuthedIndexRoute: AuthedIndexRoute,
 }
 

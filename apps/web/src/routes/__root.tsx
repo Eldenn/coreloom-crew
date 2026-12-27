@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { createRootRouteWithContext, Link, Outlet, useRouterState } from '@tanstack/react-router'
+import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router'
 import { SearchX } from 'lucide-react'
 import { useEffect } from 'react'
 import { LoadError } from '@/components/load-error'
@@ -8,17 +8,17 @@ import { RouterLink } from '@/components/router-link'
 import { Button } from '@/components/ui/button'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AppI18nProvider, useAppI18n } from '@/lib/app-i18n'
+import { useCrumbs } from '@/lib/crumbs'
 import { CoreloomLinkProvider } from '@/lib/link'
 
 function Screens() {
   const { messages } = useAppI18n()
-  const page = useRouterState({
-    select: ({ matches }) => matches.at(-1)?.staticData.crumb?.(messages),
-  })
+  const names = useCrumbs().map(({ label }) => label)
+  const title = [...names.reverse(), messages.brand].join(' · ')
 
   useEffect(() => {
-    document.title = page === undefined ? messages.brand : `${page} · ${messages.brand}`
-  }, [page, messages])
+    document.title = title
+  }, [title])
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">

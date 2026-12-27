@@ -12,4 +12,11 @@ export interface ApiDefinition {
   session: {
     show: typeof routes['session.show']
   }
+  projects: {
+    index: typeof routes['projects.index']
+    store: typeof routes['projects.store']
+    show: typeof routes['projects.show']
+    update: typeof routes['projects.update']
+    destroy: typeof routes['projects.destroy']
+  }
 }

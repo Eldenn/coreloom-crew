@@ -1,22 +1,16 @@
 // Everything one needs an account for: visitors go to /login, then back to where they were going.
 import { useMutation, useQuery } from '@tanstack/react-query'
-import {
-  createFileRoute,
-  Outlet,
-  redirect,
-  useLocation,
-  useRouter,
-  useRouterState,
-} from '@tanstack/react-router'
-import { FolderIcon, TriangleAlert } from 'lucide-react'
+import { createFileRoute, Outlet, redirect, useLocation, useRouter } from '@tanstack/react-router'
+import { FolderIcon, ListTodoIcon, TriangleAlert } from 'lucide-react'
 import { useEffect } from 'react'
 import { AppShell } from '@/components/app-shell'
 import { CatMark } from '@/components/brand'
 import { LanguageMenu } from '@/components/language-menu'
 import { LoadError } from '@/components/load-error'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { sessionQuery, signOut } from '@/lib/api'
+import { projectsQuery, sessionQuery, signOut } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
+import { useCrumbs } from '@/lib/crumbs'
 import { readLanding } from '@/lib/landing'
 
 export const Route = createFileRoute('/_authed')({
@@ -31,16 +25,6 @@ export const Route = createFileRoute('/_authed')({
   component: AuthedLayout,
   errorComponent: LoadError,
 })
-
-function useCrumbs() {
-  const { messages } = useAppI18n()
-  return useRouterState({
-    select: ({ matches }) =>
-      matches.flatMap(({ staticData, pathname }) =>
-        staticData.crumb ? [{ label: staticData.crumb(messages), href: pathname }] : [],
-      ),
-  })
-}
 
 function AuthedLayout() {
   const { messages: t } = useAppI18n()
@@ -61,6 +45,7 @@ function AuthedLayout() {
     if (closed) void router.invalidate()
   }, [closed, router])
 
+  const { data: projects = [] } = useQuery(projectsQuery)
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`)
   const name = user.name ?? user.email ?? t.nameless
 
@@ -77,8 +62,15 @@ function AuthedLayout() {
               title: t.projects.title,
               url: '/projects',
               icon: FolderIcon,
-              isActive: isActive('/projects'),
+              isActive: pathname === '/projects',
             },
+            ...projects.map(({ id, name, prefix }) => ({
+              // The prefix tells apart two projects of the same name.
+              title: `${prefix} · ${name}`,
+              url: `/projects/${id}`,
+              icon: ListTodoIcon,
+              isActive: isActive(`/projects/${id}`),
+            })),
           ],
         },
       ]}
