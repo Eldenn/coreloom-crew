@@ -31,6 +31,14 @@ const column = (page: Page, name: string) => page.getByRole('region', { name, ex
 const titles = (page: Page, name: string) =>
   column(page, name).getByRole('button', { name: /^(One|Two|Three|Four)/ })
 
+/** The board only listens to the arrows a moment after it has picked up a card. */
+async function pressUntil(page: Page, key: string, announced: string): Promise<void> {
+  await expect(async () => {
+    await page.keyboard.press(key)
+    await expect(page.getByText(announced)).toBeAttached({ timeout: 500 })
+  }).toPass()
+}
+
 test('moves tasks between the columns, and keeps their order', async ({ page }) => {
   await projectWith(page, ['One', 'Two', 'Three'])
   await expect(titles(page, 'Draft')).toHaveText([/^One/, /^Two/, /^Three/])
@@ -47,8 +55,7 @@ test('moves tasks between the columns, and keeps their order', async ({ page }) 
   await page.getByRole('button', { name: 'Move One' }).focus()
   await page.keyboard.press('Space')
   await expect(page.getByText('One is over Draft, position 1.')).toBeAttached()
-  await page.keyboard.press('ArrowDown')
-  await expect(page.getByText('One is over Draft, position 2.')).toBeAttached()
+  await pressUntil(page, 'ArrowDown', 'One is over Draft, position 2.')
   await page.keyboard.press('Space')
   await expect(titles(page, 'Draft')).toHaveText([/^Three/, /^One/])
 
@@ -139,8 +146,7 @@ test('shows the last tasks that are done, and says where the others are', async 
   await page.getByRole('button', { name: 'Move Done 5.' }).focus()
   await page.keyboard.press('Space')
   await expect(page.getByText('Done 5. is over Done, position 2.')).toBeAttached()
-  await page.keyboard.press('ArrowUp')
-  await expect(page.getByText('Done 5. is over Done, position 1.')).toBeAttached()
+  await pressUntil(page, 'ArrowUp', 'Done 5. is over Done, position 1.')
   await page.keyboard.press('Space')
   await expect(last.first()).toContainText('Done 5.')
   await expect(async () => {
