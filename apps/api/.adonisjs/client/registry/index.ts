@@ -126,6 +126,18 @@ const routes = {
     tokens: [{"old":"/api/projects/:id/source/sync","type":0,"val":"api","end":""},{"old":"/api/projects/:id/source/sync","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/source/sync","type":1,"val":"id","end":""},{"old":"/api/projects/:id/source/sync","type":0,"val":"source","end":""},{"old":"/api/projects/:id/source/sync","type":0,"val":"sync","end":""}],
     types: placeholder as Registry['source.sync']['types'],
   },
+  'board': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/projects/:id/board',
+    tokens: [{"old":"/api/projects/:id/board","type":0,"val":"api","end":""},{"old":"/api/projects/:id/board","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/board","type":1,"val":"id","end":""},{"old":"/api/projects/:id/board","type":0,"val":"board","end":""}],
+    types: placeholder as Registry['board']['types'],
+  },
+  'labels': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/projects/:id/labels',
+    tokens: [{"old":"/api/projects/:id/labels","type":0,"val":"api","end":""},{"old":"/api/projects/:id/labels","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/labels","type":1,"val":"id","end":""},{"old":"/api/projects/:id/labels","type":0,"val":"labels","end":""}],
+    types: placeholder as Registry['labels']['types'],
+  },
   'tasks.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/projects/:id/tasks',

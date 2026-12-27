@@ -6,6 +6,7 @@ type FakeIssue = {
   html_url: string
   title: string
   body: string | null
+  labels: { name: string }[]
   state: 'open' | 'closed'
   state_reason: string | null
   updated_at: string
@@ -62,6 +63,7 @@ export class FakeGithub {
       number,
       html_url: `https://github.com/${name}/issues/${number}`,
       body: null,
+      labels: [],
       state: 'open',
       state_reason: null,
       updated_at: new Date().toISOString(),
@@ -109,7 +111,10 @@ export class FakeGithub {
     if (!repository) return { status: 404 }
     if (rest === '') return { status: 200, body: this.#show(name) }
 
-    const changes = typeof body === 'object' ? { ...body } : {}
+    const sent = typeof body === 'object' ? { ...body } : {}
+    // Written as names, read as objects.
+    const labels = 'labels' in sent && Array.isArray(sent.labels) ? sent.labels : undefined
+    const changes = { ...sent, ...(labels && { labels: labels.map((name) => ({ name })) }) }
     if (asked.startsWith('POST') && rest === '/issues' && 'title' in changes) {
       return { status: 201, body: this.open(name, { ...changes, title: String(changes.title) }) }
     }

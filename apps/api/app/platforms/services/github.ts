@@ -3,6 +3,7 @@ import type { Infer } from '@vinejs/vine/types'
 import { asker, clean, read, timeOf } from '#app/platforms/services/ask-platform'
 import type { Issue, IssueChanges, PlatformClient, Repository } from '#app/platforms/types'
 import { Refusal } from '#app/shared/exceptions/refusal'
+import { tidyLabels } from '#app/tasks/services/tidy-labels'
 
 const API_VERSION = '2026-03-10'
 /** The ones pushed to last: nobody looks for the 501st in a list. */
@@ -25,6 +26,7 @@ const issueShape = {
   html_url: vine.string(),
   title: vine.string(),
   body: vine.string().nullable().optional(),
+  labels: vine.array(vine.object({ name: vine.string() })),
   state: vine.enum(['open', 'closed'] as const),
   state_reason: vine.string().nullable().optional(),
   /** GitHub also lists pull requests as issues. */
@@ -99,8 +101,8 @@ export function connectToGithub(
       }
     },
 
-    async createIssue({ name }, { title, description }) {
-      const body = { title, body: description ?? '' }
+    async createIssue({ name }, { title, description, labels }) {
+      const body = { title, body: description ?? '', labels }
       const response = await ask(`${apiUrl}/repos/${name}/issues`, 'POST', body)
       return toIssue(await read(response, issueOutput))
     },
@@ -129,14 +131,17 @@ function toIssue(one: Infer<typeof issueOutput>): Issue {
     url: one.html_url,
     title: clean(one.title),
     description: clean(one.body ?? '') || null,
+    labels: tidyLabels(one.labels.map(({ name }) => name)),
     open: one.state === 'open',
     dropped: one.state_reason === 'not_planned' || one.state_reason === 'duplicate',
   }
 }
 
-function toBody({ title, description, open, dropped }: IssueChanges) {
+function toBody({ title, description, labels, open, dropped }: IssueChanges) {
   return {
     title,
+    // GitHub creates the ones it does not know.
+    labels,
     ...(description !== undefined && { body: description ?? '' }),
     ...(open === true && { state: 'open' }),
     ...(open === false && {

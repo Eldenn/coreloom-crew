@@ -1,25 +1,36 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { serializeTask, serializeTaskSummary } from '#app/tasks/serializers/task-serializer'
+import { listLabels, listTasks, readBoard } from '#app/tasks/services/list-tasks'
 import {
   createTask,
   deleteTask,
   findTask,
-  listTasks,
   moveTask,
   replaceCriteria,
   updateTask,
 } from '#app/tasks/services/tasks'
 import {
   createTaskInput,
+  listTasksInput,
   moveTaskInput,
   taskCriteriaInput,
   updateTaskInput,
 } from '#app/tasks/validators/tasks-input'
 
 export default class TasksController {
-  async index({ auth, params, response }: HttpContext) {
-    const tasks = await listTasks(auth.getUserOrFail(), params.id)
-    return response.ok({ tasks: tasks.map(serializeTaskSummary) })
+  async index({ auth, params, request, response }: HttpContext) {
+    const input = await request.validateUsing(listTasksInput)
+    const { tasks, ...rest } = await listTasks(auth.getUserOrFail(), params.id, input)
+    return response.ok({ tasks: tasks.map(serializeTaskSummary), ...rest })
+  }
+
+  async board({ auth, params, response }: HttpContext) {
+    const { tasks, ...rest } = await readBoard(auth.getUserOrFail(), params.id)
+    return response.ok({ tasks: tasks.map(serializeTaskSummary), ...rest })
+  }
+
+  async labels({ auth, params, response }: HttpContext) {
+    return response.ok({ labels: await listLabels(auth.getUserOrFail(), params.id) })
   }
 
   async store({ auth, params, request, response }: HttpContext) {

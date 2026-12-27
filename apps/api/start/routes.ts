@@ -48,6 +48,8 @@ router
           })
           .prefix('/projects/:id/source')
           .as('source')
+        router.get('/projects/:id/board', [TasksController, 'board']).as('board')
+        router.get('/projects/:id/labels', [TasksController, 'labels']).as('labels')
         router
           .group(() => {
             router.get('/', [TasksController, 'index']).as('index')

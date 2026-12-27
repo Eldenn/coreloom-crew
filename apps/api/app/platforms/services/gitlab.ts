@@ -3,6 +3,7 @@ import type { Infer } from '@vinejs/vine/types'
 import { asker, clean, read, timeOf } from '#app/platforms/services/ask-platform'
 import type { Issue, IssueChanges, PlatformClient, Repository } from '#app/platforms/types'
 import { Refusal } from '#app/shared/exceptions/refusal'
+import { tidyLabels } from '#app/tasks/services/tidy-labels'
 
 /** The ones used last: nobody looks for the 501st in a list. */
 const PROJECTS_PAGES = 5
@@ -23,6 +24,7 @@ const issueShape = {
   web_url: vine.string(),
   title: vine.string(),
   description: vine.string().nullable().optional(),
+  labels: vine.array(vine.string()),
   state: vine.enum(['opened', 'closed'] as const),
 }
 const issueOutput = vine.create(issueShape)
@@ -92,8 +94,8 @@ export function connectToGitlab(
       }
     },
 
-    async createIssue({ id }, { title, description }) {
-      const body = { title, description: description ?? '' }
+    async createIssue({ id }, { title, description, labels }) {
+      const body = { title, description: description ?? '', labels: labels.join(',') }
       const response = await ask(`${api}/projects/${id}/issues`, 'POST', body)
       return toIssue(await read(response, issueOutput))
     },
@@ -129,14 +131,17 @@ function toIssue(one: Infer<typeof issueOutput>): Issue {
     url: one.web_url,
     title: clean(one.title),
     description: clean(one.description ?? '') || null,
+    labels: tidyLabels(one.labels),
     open: one.state === 'opened',
     dropped: false,
   }
 }
 
-function toBody({ title, description, open }: IssueChanges) {
+function toBody({ title, description, labels, open }: IssueChanges) {
   return {
     title,
+    // GitLab creates the ones it does not know.
+    labels: labels?.join(','),
     ...(description !== undefined && { description: description ?? '' }),
     ...(open !== undefined && { state_event: open ? 'reopen' : 'close' }),
   }

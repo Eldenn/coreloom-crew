@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
-import { projectQuery, tasksQuery } from '@/lib/api'
+import { boardQuery, projectQuery } from '@/lib/api'
 import { Board } from '@/tasks/board'
 import { TaskSheet } from '@/tasks/task-sheet'
 
@@ -16,12 +16,12 @@ function BoardPage() {
   const { task } = Route.useSearch()
   const navigate = Route.useNavigate()
   const { data: project } = useSuspenseQuery(projectQuery(id))
-  const { data: tasks } = useSuspenseQuery(tasksQuery(id))
+  const { data: board } = useSuspenseQuery(boardQuery(id))
   return (
     <>
       <Board
         project={project}
-        tasks={tasks}
+        board={board}
         onOpen={(number) => void navigate({ search: { task: number } })}
       />
       <TaskSheet

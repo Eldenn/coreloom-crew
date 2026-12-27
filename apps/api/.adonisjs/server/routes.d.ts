@@ -24,6 +24,8 @@ export type ScannedRoutes = {
     'source.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'source.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'source.sync': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'board': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'labels': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
@@ -43,6 +45,8 @@ export type ScannedRoutes = {
     'connections.index': { paramsTuple?: []; params?: {} }
     'connections.repositories': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'source.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'board': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'labels': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }
@@ -56,6 +60,8 @@ export type ScannedRoutes = {
     'connections.index': { paramsTuple?: []; params?: {} }
     'connections.repositories': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'source.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'board': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'labels': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }

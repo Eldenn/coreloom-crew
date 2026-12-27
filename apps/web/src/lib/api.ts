@@ -83,15 +83,34 @@ export const updateProject = async (id: number, body: Omit<ProjectInput, 'prefix
   (await client.api.projects.update({ params: { id }, body })).project
 export const deleteProject = (id: number) => client.api.projects.destroy({ params: { id } })
 
-export const tasksQuery = (projectId: string) =>
+/** What every reading of the tasks of a project begins with: one change can touch them all. */
+export const tasksKey = (projectId: string) => [...projectQuery(projectId).queryKey, 'tasks']
+
+export const boardQuery = (projectId: string) =>
   queryOptions({
-    queryKey: [...projectQuery(projectId).queryKey, 'tasks'],
-    queryFn: async () => (await client.api.tasks.index({ params: { id: projectId } })).tasks,
+    queryKey: [...tasksKey(projectId), 'board'],
+    queryFn: () => client.api.board({ params: { id: projectId } }),
+  })
+
+export type BoardTasks = Awaited<ReturnType<typeof client.api.board>>
+
+export type TaskSearch = NonNullable<Parameters<typeof client.api.tasks.index>[0]['query']>
+
+export const listQuery = (projectId: string, query: TaskSearch) =>
+  queryOptions({
+    queryKey: [...tasksKey(projectId), 'list', query],
+    queryFn: () => client.api.tasks.index({ params: { id: projectId }, query }),
+  })
+
+export const labelsQuery = (projectId: string) =>
+  queryOptions({
+    queryKey: [...tasksKey(projectId), 'labels'],
+    queryFn: async () => (await client.api.labels({ params: { id: projectId } })).labels,
   })
 
 export const taskQuery = (projectId: string, number: string) =>
   queryOptions({
-    queryKey: [...tasksQuery(projectId).queryKey, number],
+    queryKey: [...tasksKey(projectId), number],
     queryFn: async () => (await client.api.tasks.show({ params: { id: projectId, number } })).task,
   })
 
@@ -106,7 +125,7 @@ export const createTask = async (id: string, body: { title: string; description:
 export const updateTask = async (
   id: string,
   { number, version }: Read,
-  changes: Partial<Pick<Task, 'title' | 'description' | 'priority'>>,
+  changes: Partial<Pick<Task, 'title' | 'description' | 'priority' | 'labels'>>,
 ) => (await client.api.tasks.update({ params: { id, number }, body: { version, ...changes } })).task
 /** `after` is the number of the task above it in the board, or null for the top. */
 export const moveTask = async (

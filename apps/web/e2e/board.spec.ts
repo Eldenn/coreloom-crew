@@ -154,5 +154,5 @@ test('shows the last tasks that are done, and says where the others are', async 
     await expect(last.first()).toContainText('Done 5.', { timeout: 1000 })
   }).toPass()
   await page.getByRole('link', { name: '3 more in the list' }).click()
-  await expect(page.getByRole('heading', { name: 'Closed 23' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '23 tasks' })).toBeVisible()
 })

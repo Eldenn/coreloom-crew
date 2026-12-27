@@ -63,6 +63,12 @@ const en = {
     cancelled: (title: string) => `Moving ${title} cancelled.`,
     moved: (title: string, column: string) => `${title} moved to ${column}.`,
   },
+  tags: {
+    placeholder: 'Add a tag…',
+    remove: (tag: string) => `Remove ${tag}`,
+    added: (tag: string) => `${tag} added`,
+    removed: (tag: string) => `${tag} removed`,
+  },
   sidebar: {
     toggle: 'Toggle sidebar',
     title: 'Sidebar',
@@ -145,6 +151,12 @@ const fr: Messages = {
     dropped: (title, column, position) => `${title} déposée dans ${column}, position ${position}.`,
     cancelled: (title) => `Déplacement de ${title} annulé.`,
     moved: (title, column) => `${title} déplacée vers ${column}.`,
+  },
+  tags: {
+    placeholder: 'Ajouter une étiquette…',
+    remove: (tag) => `Retirer ${tag}`,
+    added: (tag) => `${tag} ajouté`,
+    removed: (tag) => `${tag} retiré`,
   },
   sidebar: {
     toggle: 'Afficher ou masquer la barre latérale',

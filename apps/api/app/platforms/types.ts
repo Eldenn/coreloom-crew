@@ -15,12 +15,15 @@ export type Issue = {
   url: string
   title: string
   description: string | null
+  labels: string[]
   open: boolean
   /** Closed because nobody will do it. GitLab does not say. */
   dropped: boolean
 }
 
-export type IssueChanges = Partial<Pick<Issue, 'title' | 'description' | 'open' | 'dropped'>>
+export type IssueChanges = Partial<
+  Pick<Issue, 'title' | 'description' | 'labels' | 'open' | 'dropped'>
+>
 
 /** What Crew asks of a place where issues live. Each call throws a `Refusal` when it fails. */
 export interface PlatformClient {
@@ -33,7 +36,7 @@ export interface PlatformClient {
   issues(repository: RepositoryRef, since: Date | null): AsyncGenerator<Issue[]>
   createIssue(
     repository: RepositoryRef,
-    issue: Pick<Issue, 'title' | 'description'>,
+    issue: Pick<Issue, 'title' | 'description' | 'labels'>,
   ): Promise<Issue>
   updateIssue(repository: RepositoryRef, number: number, changes: IssueChanges): Promise<Issue>
 }

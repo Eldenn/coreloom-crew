@@ -32,6 +32,8 @@ export interface ApiDefinition {
     destroy: typeof routes['source.destroy']
     sync: typeof routes['source.sync']
   }
+  board: typeof routes['board']
+  labels: typeof routes['labels']
   tasks: {
     index: typeof routes['tasks.index']
     store: typeof routes['tasks.store']

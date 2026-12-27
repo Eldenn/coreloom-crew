@@ -130,6 +130,13 @@ test.group('GitLab', (group) => {
       body: { state_event: 'reopen' },
     })
 
+    await browser.call('PATCH', `${path}/tasks/3`, { version: 1, labels: ['web', 'api'] })
+    await syncQueue.idle()
+    assert.deepEqual(gitlab.writes.at(-1)?.body, { labels: 'api,web' })
+    gitlab.edit(app, 3, { labels: ['web'] })
+    await sync()
+    assert.deepEqual((await Task.findByOrFail('number', 3)).labels, ['web'])
+
     await browser.call('POST', `${path}/tasks`, { title: 'From Crew' })
     assert.containSubset((await browser.call('POST', `${path}/tasks/4/issue`)).body, {
       task: { issue: { platform: 'gitlab', number: 4 } },

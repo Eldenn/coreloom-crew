@@ -27,6 +27,7 @@ const WRITTEN = {
   state: 'draft',
   priority: 'normal',
   version: 1,
+  labels: [],
   criteria: [],
   issue: null,
 }
@@ -36,7 +37,7 @@ test.group('Tasks', (group) => {
 
   test('are created, changed and deleted', async ({ assert }) => {
     const { browser, tasks } = await withProject()
-    assert.deepEqual((await browser.call('GET', tasks)).body, { tasks: [] })
+    assert.deepEqual((await browser.call('GET', tasks)).body, { tasks: [], total: 0, pages: 1 })
 
     const created = await browser.call('POST', tasks, { title: ' Sign in ' })
     assert.deepEqual(created, { status: 201, body: { task: WRITTEN } })
@@ -64,6 +65,7 @@ test.group('Tasks', (group) => {
           priority: 'high',
           position: 2,
           version: 1,
+          labels: [],
           criteria: { total: 1, checked: 0 },
         },
         {
@@ -73,9 +75,12 @@ test.group('Tasks', (group) => {
           priority: 'urgent',
           position: 1,
           version: 2,
+          labels: [],
           criteria: { total: 0, checked: 0 },
         },
       ],
+      total: 2,
+      pages: 1,
     })
 
     assert.equal((await browser.call('DELETE', `${tasks}/1`)).status, 204)

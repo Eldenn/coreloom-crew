@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { createTask, tasksQuery } from '@/lib/api'
+import { createTask, tasksKey } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
 import { TaskForm } from './task-form'
 
@@ -26,7 +26,7 @@ export function NewTaskDialog({
   const { mutateAsync, isError, reset } = useMutation({
     mutationFn: (values: { title: string; description: string }) => createTask(projectId, values),
     onSuccess: async ({ number }) => {
-      await queryClient.invalidateQueries({ queryKey: tasksQuery(projectId).queryKey })
+      await queryClient.invalidateQueries({ queryKey: tasksKey(projectId) })
       await navigate({
         to: '/projects/$id/tasks/$number',
         params: { id: projectId, number: String(number) },

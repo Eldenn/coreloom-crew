@@ -31,7 +31,9 @@ test('brings in the issues of a repository, and follows them', async ({ page, gi
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Create the project' }).click()
   await page.getByRole('main').getByRole('link', { name: 'List' }).click()
-  await expect(page.getByRole('heading', { name: 'Closed 1' })).toBeVisible()
+  await page.getByLabel('State').selectOption('Closed tasks')
+  await expect(page.getByRole('heading', { name: '1 task', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Clear the filters' }).click()
   await expect(page.getByText('Synchronized now')).toBeVisible()
   await expectAccessible(page)
 
@@ -46,7 +48,7 @@ test('brings in the issues of a repository, and follows them', async ({ page, gi
   await expect.poll(() => github.repositories.get('ada/app')?.issues[0]?.state).toBe('closed')
 
   await page.goBack()
-  await expect(page.getByRole('heading', { name: 'Closed 2' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '0 tasks' })).toBeVisible()
   github.edit('ada/app', 1, { title: 'Sign in again', state: 'open', state_reason: 'reopened' })
   await page.getByRole('button', { name: 'Synchronize' }).click()
   await expect(page.getByRole('link', { name: 'APP-1 Sign in again' })).toBeVisible()

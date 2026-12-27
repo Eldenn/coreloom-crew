@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef } from 'react'
-import { refusalOf, type Task, taskQuery, tasksQuery } from '@/lib/api'
+import { refusalOf, type Task, taskQuery, tasksKey } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
 import { whyNot } from '@/lib/refusals'
 
@@ -25,7 +25,7 @@ export function useTaskChange(projectId: string, task: Task) {
     onSuccess: async (saved, { onSaved }) => {
       queryClient.setQueryData(queryKey, saved)
       onSaved?.()
-      await queryClient.invalidateQueries({ queryKey: tasksQuery(projectId).queryKey, exact: true })
+      await queryClient.invalidateQueries({ queryKey: tasksKey(projectId) })
     },
     onError: async (failure) => {
       if (refusalOf(failure) === 'stale') await queryClient.invalidateQueries({ queryKey })
