@@ -7,6 +7,7 @@ import {
   findTask,
   moveTask,
   replaceCriteria,
+  requireTasks,
   updateTask,
 } from '#app/tasks/services/tasks'
 import {
@@ -14,6 +15,7 @@ import {
   listTasksInput,
   moveTaskInput,
   taskCriteriaInput,
+  taskDependenciesInput,
   updateTaskInput,
 } from '#app/tasks/validators/tasks-input'
 
@@ -59,6 +61,12 @@ export default class TasksController {
   async criteria({ auth, params, request, response }: HttpContext) {
     const input = await request.validateUsing(taskCriteriaInput)
     const task = await replaceCriteria(auth.getUserOrFail(), params.id, params.number, input)
+    return response.ok({ task: serializeTask(task) })
+  }
+
+  async dependencies({ auth, params, request, response }: HttpContext) {
+    const input = await request.validateUsing(taskDependenciesInput)
+    const task = await requireTasks(auth.getUserOrFail(), params.id, params.number, input)
     return response.ok({ task: serializeTask(task) })
   }
 

@@ -355,6 +355,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['criteria']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'tasks.dependencies': {
+    methods: ["PUT"]
+    pattern: '/api/projects/:id/tasks/:number/dependencies'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/tasks/validators/tasks-input').taskDependenciesInput)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#app/tasks/validators/tasks-input').taskDependenciesInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['dependencies']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['dependencies']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'tasks.publish': {
     methods: ["POST"]
     pattern: '/api/projects/:id/tasks/:number/issue'

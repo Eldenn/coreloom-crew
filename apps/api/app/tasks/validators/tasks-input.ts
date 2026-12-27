@@ -7,6 +7,16 @@ const title = () => vine.string().trim().minLength(1).maxLength(255)
 const description = () => vine.string().trim().maxLength(65_536).nullable().optional()
 /** What GitLab allows. */
 const labels = () => vine.array(vine.string().trim().minLength(1).maxLength(255)).maxLength(50)
+/** People press it: only what a browser opens safely. */
+const link = () =>
+  vine.object({
+    url: vine
+      .string()
+      .trim()
+      .maxLength(2048)
+      .url({ protocols: ['https'], require_protocol: true }),
+    label: vine.string().trim().maxLength(100).nullable(),
+  })
 const criterionText = () => vine.string().trim().minLength(1).maxLength(500)
 
 /** The version that was read. A change made on an older one is refused. */
@@ -27,6 +37,7 @@ export const updateTaskInput = vine.create({
   description: description(),
   priority: vine.enum(TASK_PRIORITIES).optional(),
   labels: labels().optional(),
+  links: vine.array(link()).maxLength(50).optional(),
 })
 
 export const moveTaskInput = vine.create({
@@ -44,12 +55,18 @@ export const taskCriteriaInput = vine.create({
     .maxLength(50),
 })
 
+/** The numbers of the tasks to finish before it: the whole list. */
+export const taskDependenciesInput = vine.create({
+  version: version(),
+  requires: vine.array(vine.number().withoutDecimals().positive().max(999_999_999)).maxLength(50),
+})
+
 export const TASKS_PER_PAGE = 50
 
 export const listTasksInput = vine.create({
   /** Words of the title or the description, or a number such as 12 or CREW-12. */
   search: vine.string().trim().maxLength(200).optional(),
-  state: vine.enum(['open', 'closed', 'all', ...TASK_STATES] as const).optional(),
+  state: vine.enum(['open', 'blocked', 'closed', 'all', ...TASK_STATES] as const).optional(),
   priority: vine.enum(TASK_PRIORITIES).optional(),
   label: vine.string().trim().maxLength(255).optional(),
   sort: vine.enum(['newest', 'oldest', 'updated', 'priority'] as const).optional(),

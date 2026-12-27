@@ -5,15 +5,17 @@ import Project from '#app/projects/models/project'
 import { Refusal } from '#app/shared/exceptions/refusal'
 import { changesFor } from '#app/sync/services/merge-issue'
 import { syncSoon } from '#app/sync/services/sync-queue'
-import type { TaskState } from '#app/tasks/constants/task'
+import { isOpen, type TaskState } from '#app/tasks/constants/task'
 import Task from '#app/tasks/models/task'
 import { addTask } from '#app/tasks/services/add-task'
 import { lastPosition, positionAfter } from '#app/tasks/services/place-task'
+import { replaceDependencies } from '#app/tasks/services/task-dependencies'
 import { tidyLabels } from '#app/tasks/services/tidy-labels'
 import type {
   createTaskInput,
   moveTaskInput,
   taskCriteriaInput,
+  taskDependenciesInput,
   updateTaskInput,
 } from '#app/tasks/validators/tasks-input'
 import type User from '#app/users/models/user'
@@ -32,6 +34,8 @@ export async function findTask(
     .whereIn('projectId', Project.query().select('id').where('userId', user.id))
     .preload('criteria')
     .preload('issue')
+    .preload('requires')
+    .preload('requiredBy')
   // Two changes at once take turns: the second one sees the version the first one left.
   const task = await (trx ? query.forUpdate() : query).first()
   if (!task) throw new Refusal('not_found', 'This task does not exist')
@@ -67,6 +71,8 @@ export async function createTask(
       criteria.map((text) => ({ text, checked: false })),
     )
     await task.load('issue')
+    await task.load('requires')
+    await task.load('requiredBy')
     return task
   })
 }
@@ -89,7 +95,12 @@ export async function moveTask(
   { version, state, after }: Infer<typeof moveTaskInput>,
 ): Promise<Task> {
   const change = async (task: Task, trx: TransactionClientContract) => {
-    if (state !== task.state) checkState(state, task.criteria)
+    if (state !== task.state) {
+      checkState(state, task.criteria)
+      if (state === 'in_progress' && task.requires.some((one) => isOpen(one.state))) {
+        throw new Refusal('dependencies_open', 'Other tasks come before this one')
+      }
+    }
     task.state = state
     task.position =
       after === undefined
@@ -111,6 +122,23 @@ export async function replaceCriteria(
     await task.related('criteria').query().delete()
     await writeCriteria(task, criteria)
   })
+}
+
+export async function requireTasks(
+  user: User,
+  projectId: number,
+  number: number,
+  { version, requires }: Infer<typeof taskDependenciesInput>,
+): Promise<Task> {
+  // Two at once could each close half of a loop.
+  return changeTask(
+    user,
+    projectId,
+    number,
+    version,
+    (task, trx) => replaceDependencies(task, requires, trx),
+    { lockProject: true },
+  )
 }
 
 export async function deleteTask(user: User, projectId: number, number: number): Promise<void> {

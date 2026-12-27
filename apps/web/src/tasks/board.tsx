@@ -91,7 +91,7 @@ export function Board({
 }
 
 function cardOf(
-  { number, title, state, priority, labels, criteria }: TaskSummary,
+  { number, title, state, priority, labels, blocked, criteria }: TaskSummary,
   { prefix }: Project,
   { tasks: t }: ReturnType<typeof useAppI18n>['messages'],
 ): KanbanCard {
@@ -114,15 +114,17 @@ function cardOf(
         {labels.length > 0 && <span className="wrap-anywhere">{labels.join(', ')}</span>}
       </span>
     ),
-    labels:
-      priority === 'normal'
+    labels: [
+      ...(blocked ? [{ label: t.blocked, tone: 'destructive' as const }] : []),
+      ...(priority === 'normal'
         ? []
         : [
             {
               label: t.priorities[priority],
-              tone: priority === 'urgent' ? 'destructive' : 'secondary',
+              tone: priority === 'urgent' ? ('destructive' as const) : ('secondary' as const),
             },
-          ],
+          ]),
+    ],
   }
 }
 

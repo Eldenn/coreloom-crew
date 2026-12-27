@@ -5,7 +5,14 @@ import { z } from 'zod'
 import { PageHeader } from '@/components/app-shell'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import {
   Empty,
   EmptyContent,
@@ -55,7 +62,7 @@ function Projects() {
         </Empty>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {projects.map(({ id, name, prefix, description }) => (
+          {projects.map(({ id, name, prefix, description, open, blocked }) => (
             <li key={id}>
               <Card className="relative h-full focus-within:border-primary hover:border-primary">
                 <CardHeader>
@@ -79,6 +86,10 @@ function Projects() {
                     </CardDescription>
                   )}
                 </CardHeader>
+                <CardFooter className="mt-auto gap-3 text-[13px] text-muted-foreground">
+                  <span>{t.openTasks(open)}</span>
+                  {blocked > 0 && <Badge variant="destructive">{t.blockedTasks(blocked)}</Badge>}
+                </CardFooter>
               </Card>
             </li>
           ))}

@@ -9,6 +9,13 @@ import type User from '#app/users/models/user'
 /** A repository brings hundreds of closed issues: the board shows the last ones. */
 const DONE_ON_BOARD = 20
 
+/** `blocked` of a task, for the database. */
+const BLOCKED = `tasks.state not in ('done', 'canceled') and exists (
+  select 1 from task_dependencies
+    join tasks required on required.id = task_dependencies.required_id
+  where task_dependencies.task_id = tasks.id and required.state not in ('done', 'canceled')
+)`
+
 const tasksOf = (project: Project) => Task.query().where('projectId', project.id)
 
 export async function listTasks(
@@ -26,6 +33,7 @@ export async function listTasks(
   const project = await findProject(user, projectId)
   const query = tasksOf(project)
   if (state === 'open') query.whereNotIn('state', CLOSED_STATES)
+  else if (state === 'blocked') query.whereRaw(BLOCKED)
   else if (state === 'closed') query.whereIn('state', CLOSED_STATES)
   else if (state !== 'all') query.where({ state })
   if (priority) query.where({ priority })
@@ -45,6 +53,7 @@ export async function listTasks(
   const found = await query
     .orderBy('number', sort === 'oldest' ? 'asc' : 'desc')
     .preload('criteria')
+    .preload('requires')
     .paginate(page, TASKS_PER_PAGE)
   return { tasks: found.all(), total: found.total, pages: found.lastPage }
 }
@@ -59,12 +68,17 @@ function numberIn(search: string, { prefix }: Project): number | undefined {
 export async function readBoard(user: User, projectId: number) {
   const project = await findProject(user, projectId)
   const [open, done, counts] = await Promise.all([
-    tasksOf(project).whereNotIn('state', CLOSED_STATES).orderBy('position').preload('criteria'),
+    tasksOf(project)
+      .whereNotIn('state', CLOSED_STATES)
+      .orderBy('position')
+      .preload('criteria')
+      .preload('requires'),
     tasksOf(project)
       .where('state', 'done')
       .orderBy('position', 'desc')
       .limit(DONE_ON_BOARD + 1)
-      .preload('criteria'),
+      .preload('criteria')
+      .preload('requires'),
     tasksOf(project).select('state').groupBy('state').count('* as total').pojo<Count>(),
   ])
   const total = (keep: (state: string) => boolean) =>
@@ -89,4 +103,24 @@ export async function listLabels(user: User, projectId: number): Promise<string[
     .orderBy('label')
     .pojo<{ label: string }>()
   return rows.map(({ label }) => label)
+}
+
+/** The open tasks of each project, and how many of them wait for others. */
+export async function countTasks(projects: Project[]) {
+  const rows = await Task.query()
+    .select('projectId')
+    .whereIn(
+      'projectId',
+      projects.map(({ id }) => id),
+    )
+    .whereNotIn('state', CLOSED_STATES)
+    .groupBy('projectId')
+    .count('* as open')
+    .select(Task.query().client.raw(`count(*) filter (where ${BLOCKED}) as blocked`))
+    .pojo<{ project_id: number; open: string; blocked: string }>()
+  const counts = new Map(rows.map((row) => [row.project_id, row]))
+  return (project: Project) => ({
+    open: Number(counts.get(project.id)?.open ?? 0),
+    blocked: Number(counts.get(project.id)?.blocked ?? 0),
+  })
 }

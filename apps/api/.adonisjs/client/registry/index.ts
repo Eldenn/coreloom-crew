@@ -180,6 +180,12 @@ const routes = {
     tokens: [{"old":"/api/projects/:id/tasks/:number/criteria","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/criteria","type":0,"val":"criteria","end":""}],
     types: placeholder as Registry['tasks.criteria']['types'],
   },
+  'tasks.dependencies': {
+    methods: ["PUT"],
+    pattern: '/api/projects/:id/tasks/:number/dependencies',
+    tokens: [{"old":"/api/projects/:id/tasks/:number/dependencies","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/dependencies","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/dependencies","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/dependencies","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/dependencies","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/dependencies","type":0,"val":"dependencies","end":""}],
+    types: placeholder as Registry['tasks.dependencies']['types'],
+  },
   'tasks.publish': {
     methods: ["POST"],
     pattern: '/api/projects/:id/tasks/:number/issue',

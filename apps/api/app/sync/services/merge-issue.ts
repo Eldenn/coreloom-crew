@@ -1,14 +1,10 @@
 import type { Issue, IssueChanges } from '#app/platforms/types'
-import type { TaskState } from '#app/tasks/constants/task'
+import { isOpen, type TaskState } from '#app/tasks/constants/task'
 import { tidyLabels } from '#app/tasks/services/tidy-labels'
 
 type Shared = Pick<Issue, 'title' | 'description' | 'labels'>
 type TaskValues = Shared & { state: TaskState }
 type Known = Shared & { open: boolean }
-
-export function isOpen(state: TaskState): boolean {
-  return state !== 'done' && state !== 'canceled'
-}
 
 /** The state of a task whose issue was just opened or closed. */
 export function stateOf({ open, dropped }: Pick<Issue, 'open' | 'dropped'>): TaskState {

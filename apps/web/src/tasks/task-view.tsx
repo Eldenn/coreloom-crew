@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -21,6 +22,7 @@ import {
   deleteTask,
   moveTask,
   publishTask,
+  requireTasks,
   setCriteria,
   type Task,
   taskQuery,
@@ -31,8 +33,10 @@ import { useAppI18n } from '@/lib/app-i18n'
 import { PLATFORM_NAMES } from '@/platforms/platforms'
 import { useSource } from '@/sync/use-source'
 import { Criteria } from './criteria'
+import { Dependencies } from './dependencies'
 import { EditTaskDialog } from './edit-task-dialog'
 import { Labels } from './labels'
+import { Links } from './links'
 import { isPriority, isState, PRIORITIES, STATES } from './states'
 import { useTaskChange } from './use-task-change'
 
@@ -90,6 +94,12 @@ export function TaskView({
               }
             />
           </div>
+          {task.blocked && (
+            <p className="m-0 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+              <Badge variant="destructive">{t.blocked}</Badge>
+              {t.blockedHint}
+            </p>
+          )}
           <Labels
             projectId={projectId}
             labels={task.labels}
@@ -144,6 +154,37 @@ export function TaskView({
             error={errorOf('criteria')}
             onChange={(criteria, onSaved) =>
               change('criteria', (latest) => setCriteria(projectId, latest, criteria), onSaved)
+            }
+          />
+          <Dependencies
+            projectId={projectId}
+            task={task}
+            error={errorOf('dependencies')}
+            onChange={({ added, removed }) =>
+              change('dependencies', (latest) => {
+                const kept = latest.requires.map(({ number }) => number)
+                return requireTasks(
+                  projectId,
+                  latest,
+                  added ? [...kept, added] : kept.filter((number) => number !== removed),
+                )
+              })
+            }
+          />
+          <Links
+            links={task.links}
+            error={errorOf('links')}
+            onChange={({ added, removed }, onSaved) =>
+              change(
+                'links',
+                (latest) =>
+                  updateTask(projectId, latest, {
+                    links: added
+                      ? [...latest.links, added]
+                      : latest.links.filter((_, index) => index !== removed),
+                  }),
+                onSaved,
+              )
             }
           />
         </div>

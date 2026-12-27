@@ -8,11 +8,15 @@ import {
   updateProject,
 } from '#app/projects/services/projects'
 import { createProjectInput, updateProjectInput } from '#app/projects/validators/projects-input'
+import { countTasks } from '#app/tasks/services/list-tasks'
 
 export default class ProjectsController {
   async index({ auth, response }: HttpContext) {
     const projects = await listProjects(auth.getUserOrFail())
-    return response.ok({ projects: projects.map(serializeProject) })
+    const countsOf = await countTasks(projects)
+    return response.ok({
+      projects: projects.map((one) => ({ ...serializeProject(one), ...countsOf(one) })),
+    })
   }
 
   async store({ auth, request, response }: HttpContext) {
