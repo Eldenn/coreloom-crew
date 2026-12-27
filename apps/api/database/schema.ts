@@ -132,7 +132,7 @@ export class TaskIssueSchema extends BaseModel {
 }
 
 export class TaskSchema extends BaseModel {
-  static $columns = ['createdAt', 'description', 'id', 'number', 'priority', 'projectId', 'state', 'title', 'updatedAt', 'version'] as const
+  static $columns = ['createdAt', 'description', 'id', 'number', 'position', 'priority', 'projectId', 'state', 'title', 'updatedAt', 'version'] as const
   $columns = TaskSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -142,6 +142,8 @@ export class TaskSchema extends BaseModel {
   declare id: number
   @column()
   declare number: number
+  @column()
+  declare position: number
   @column()
   declare priority: string
   @column()

@@ -26,7 +26,10 @@ function ProjectTabs() {
       />
       <nav aria-label={t.sections} className="flex gap-5 border-b border-border">
         <Link to="/projects/$id" params={{ id }} activeOptions={{ exact: true }} className={TAB}>
-          {t.tasks}
+          {t.board}
+        </Link>
+        <Link to="/projects/$id/list" params={{ id }} className={TAB}>
+          {t.list}
         </Link>
         <Link to="/projects/$id/settings" params={{ id }} className={TAB}>
           {t.settings}

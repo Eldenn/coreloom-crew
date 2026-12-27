@@ -37,6 +37,7 @@ test('brings in the issues of a GitLab people host', async ({ page, github, gitl
   await expect(page.getByLabel('Name')).toHaveValue('app')
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Create the project' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'List' }).click()
   await page.getByRole('link', { name: 'APP-1 Sign in' }).click()
   await expect(page.getByRole('link', { name: 'GitLab #1' })).toBeVisible()
   await page.getByLabel('State').selectOption('Done')
