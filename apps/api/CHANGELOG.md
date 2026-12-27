@@ -1,0 +1,12 @@
+# @coreloom-crew/api
+
+## 0.1.0
+
+### Minor Changes
+
+- 1285a9c: Sign in with Coreloom Auth. Signing out of another Coreloom app also signs out of Crew.
+- 1ac260e: See the tasks of a project on a board, by state. Move them by dragging, with the keyboard or from a menu, in the order you want, and open one beside the board.
+- d7ee5a0: Link a project to a GitHub repository: its issues become tasks. A change to the title, the description or the state goes both ways. A task created in Crew gets its issue when you ask for it.
+- 3a2393c: Link a project to one of GitLab too, on gitlab.com or on a server of yours.
+- 7de713f: Create projects, each with a prefix for its tasks, then change or delete them.
+- b30a733: Create tasks in a project, each with its number, its priority and its acceptance criteria. A task is ready once it says how to know it is done, and done once all its criteria are checked.
