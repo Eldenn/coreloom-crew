@@ -6,6 +6,12 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import type { Task } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
+import {
+  addCriterion,
+  type CriteriaChange,
+  changeCriterion,
+  removeCriterion,
+} from './criteria-changes'
 
 type Criterion = Task['criteria'][number]
 
@@ -19,15 +25,13 @@ export function Criteria({
   criteria: Criterion[]
   pending: boolean
   error: string | null
-  onChange: (criteria: Criterion[], onSaved?: () => void) => void
+  onChange: (change: CriteriaChange, onSaved?: () => void) => void
 }) {
   const { tasks: t } = useAppI18n().messages
   const titleId = useId()
   const [editing, setEditing] = useState<number | null>(null)
   // Gives the focus back to the pencil that opened the form.
   const [edited, setEdited] = useState<number | null>(null)
-  const replace = (index: number, criterion: Criterion, onSaved?: () => void) =>
-    onChange(criteria.with(index, criterion), onSaved)
   const close = () => {
     setEdited(editing)
     setEditing(null)
@@ -51,15 +55,15 @@ export function Criteria({
                   submit={t.saveCriterion}
                   initial={criterion.text}
                   onCancel={close}
-                  onSubmit={(text) => replace(index, { ...criterion, text }, close)}
+                  onSubmit={(text) => onChange(changeCriterion(index, criterion, { text }), close)}
                 />
               ) : (
                 <CriterionLine
                   criterion={criterion}
                   justEdited={edited === index}
-                  onToggle={(checked) => replace(index, { ...criterion, checked })}
+                  onToggle={(checked) => onChange(changeCriterion(index, criterion, { checked }))}
                   onEdit={() => setEditing(index)}
-                  onRemove={() => onChange(criteria.toSpliced(index, 1))}
+                  onRemove={() => onChange(removeCriterion(index, criterion))}
                 />
               )}
             </li>
@@ -70,7 +74,7 @@ export function Criteria({
       <CriterionForm
         label={t.newCriterion}
         submit={t.addCriterion}
-        onSubmit={(text, clear) => onChange([...criteria, { text, checked: false }], clear)}
+        onSubmit={(text, clear) => onChange(addCriterion(text), clear)}
       />
     </section>
   )
