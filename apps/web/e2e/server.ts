@@ -15,6 +15,8 @@ const SETTINGS = {
   OIDC_ISSUER: 'http://localhost:1/oidc',
   OIDC_CLIENT_ID: 'crew',
   OIDC_CLIENT_SECRET: 'only-for-tests',
+  // Nothing listens there: no test reaches the real one.
+  GITHUB_API_URL: 'http://localhost:1',
 }
 
 /** Runs a file of the built API, as the image does. */

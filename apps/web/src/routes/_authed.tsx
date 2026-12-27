@@ -1,7 +1,7 @@
 // Everything one needs an account for: visitors go to /login, then back to where they were going.
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, redirect, useLocation, useRouter } from '@tanstack/react-router'
-import { FolderIcon, ListTodoIcon, TriangleAlert } from 'lucide-react'
+import { FolderIcon, ListTodoIcon, SettingsIcon, TriangleAlert } from 'lucide-react'
 import { useEffect } from 'react'
 import { AppShell } from '@/components/app-shell'
 import { CatMark } from '@/components/brand'
@@ -71,6 +71,12 @@ function AuthedLayout() {
               icon: ListTodoIcon,
               isActive: isActive(`/projects/${id}`),
             })),
+            {
+              title: t.settings.title,
+              url: '/settings',
+              icon: SettingsIcon,
+              isActive: pathname === '/settings',
+            },
           ],
         },
       ]}

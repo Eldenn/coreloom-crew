@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { type RefusalCode, refusalOf, type Task, taskQuery, tasksQuery } from '@/lib/api'
+import { refusalOf, type Task, taskQuery, tasksQuery } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
+import { whyNot } from '@/lib/refusals'
 
 type Part = 'details' | 'criteria'
 
@@ -27,10 +28,4 @@ export function useTaskChange(projectId: string, { number }: Task) {
     /** Why the last change was refused, where it was asked. */
     errorOf: (part: Part) => (error && variables.part === part ? whyNot(error, messages) : null),
   }
-}
-
-function whyNot(error: Error, { tasks: t, notSaved }: ReturnType<typeof useAppI18n>['messages']) {
-  const refusals: Partial<Record<RefusalCode, string>> = t.refusals
-  const reason = refusalOf(error)
-  return (reason && refusals[reason]) ?? notSaved
 }

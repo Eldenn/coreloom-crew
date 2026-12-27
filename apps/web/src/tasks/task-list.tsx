@@ -43,9 +43,9 @@ export function TaskList({
               params={{ id: String(project.id), number: String(number) }}
               className="min-w-0 flex-1 basis-60 text-[14px] font-medium wrap-anywhere text-foreground outline-none after:absolute after:inset-0"
             >
-              <span className="mr-2 font-mono text-[13px] font-normal text-muted-foreground">
+              <span className="mr-1 font-mono text-[13px] font-normal text-muted-foreground">
                 {project.prefix}-{number}
-              </span>
+              </span>{' '}
               {name}
             </Link>
             <span className="flex items-center gap-2">

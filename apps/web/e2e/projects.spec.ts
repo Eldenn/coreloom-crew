@@ -20,7 +20,7 @@ test('creates a project, changes it, then deletes it', async ({ page, isMobile }
   await expect(page).toHaveTitle('Coreloom Crew · Projects · Coreloom Crew')
   await expectAccessible(page)
 
-  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click()
   await page.getByLabel('Name').fill('Crew')
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText('Saved.')).toBeVisible()

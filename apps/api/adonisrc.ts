@@ -18,12 +18,18 @@ export default defineConfig({
     () => import('@adonisjs/auth/auth_provider'),
     () => import('@coreloom-auth/adonis/provider'),
     () => import('@adonisjs/static/static_provider'),
+    () => import('#app/sync/providers/sync-provider'),
   ],
 
   preloads: [() => import('#start/routes'), () => import('#start/kernel')],
 
   tests: {
     suites: [
+      {
+        name: 'unit',
+        files: ['tests/unit/**/*.spec.{ts,js}'],
+        timeout: 2000,
+      },
       {
         name: 'functional',
         files: ['tests/functional/**/*.spec.{ts,js}'],

@@ -13,6 +13,7 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedIndexRouteImport } from './routes/_authed.index'
 import { Route as AuthedProjectsRouteImport } from './routes/_authed.projects'
+import { Route as AuthedSettingsRouteImport } from './routes/_authed.settings'
 import { Route as AuthedProjectsIndexRouteImport } from './routes/_authed.projects.index'
 import { Route as AuthedProjectsIdRouteImport } from './routes/_authed.projects.$id'
 import { Route as AuthedProjectsIdTabsRouteImport } from './routes/_authed.projects.$id._tabs'
@@ -37,6 +38,11 @@ const AuthedIndexRoute = AuthedIndexRouteImport.update({
 const AuthedProjectsRoute = AuthedProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedProjectsIndexRoute = AuthedProjectsIndexRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
   '/projects': typeof AuthedProjectsRouteWithChildren
+  '/settings': typeof AuthedSettingsRoute
   '/projects/$id': typeof AuthedProjectsIdRouteWithChildren
   '/projects/': typeof AuthedProjectsIndexRoute
   '/projects/$id/settings': typeof AuthedProjectsIdTabsSettingsRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/settings': typeof AuthedSettingsRoute
   '/': typeof AuthedIndexRoute
   '/projects/$id': typeof AuthedProjectsIdTabsIndexRoute
   '/projects': typeof AuthedProjectsIndexRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
   '/_authed/projects': typeof AuthedProjectsRouteWithChildren
+  '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/projects/$id': typeof AuthedProjectsIdRouteWithChildren
   '/_authed/projects/': typeof AuthedProjectsIndexRoute
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/projects'
+    | '/settings'
     | '/projects/$id'
     | '/projects/'
     | '/projects/$id/settings'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/settings'
     | '/'
     | '/projects/$id'
     | '/projects'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/_authed'
     | '/login'
     | '/_authed/projects'
+    | '/_authed/settings'
     | '/_authed/'
     | '/_authed/projects/$id'
     | '/_authed/projects/'
@@ -169,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/projects'
       preLoaderRoute: typeof AuthedProjectsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/settings': {
+      id: '/_authed/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthedSettingsRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/projects/': {
@@ -258,11 +277,13 @@ const AuthedProjectsRouteWithChildren = AuthedProjectsRoute._addFileChildren(
 
 interface AuthedRouteChildren {
   AuthedProjectsRoute: typeof AuthedProjectsRouteWithChildren
+  AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedProjectsRoute: AuthedProjectsRouteWithChildren,
+  AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
 }
 

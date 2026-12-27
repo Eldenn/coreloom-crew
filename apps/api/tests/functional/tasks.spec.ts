@@ -28,6 +28,7 @@ const WRITTEN = {
   priority: 'normal',
   version: 1,
   criteria: [],
+  issue: null,
 }
 
 test.group('Tasks', (group) => {
@@ -161,11 +162,11 @@ test.group('Tasks', (group) => {
     const { browser, tasks } = await withProject()
     for (const wrong of [
       { title: ' ' },
-      { title: 'x'.repeat(201) },
+      { title: 'x'.repeat(257) },
       { priority: 'now' },
       { criteria: [' '] },
       { criteria: Array.from({ length: 51 }, () => 'x') },
-      { description: 'x'.repeat(50_001) },
+      { description: 'x'.repeat(65_537) },
     ]) {
       const { status } = await browser.call('POST', tasks, { title: 'Sign in', ...wrong })
       assert.equal(status, 422, JSON.stringify(wrong).slice(0, 80))

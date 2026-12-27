@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { FormError } from '@/components/form-error'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,8 +13,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useAppForm } from '@/components/ui/form'
-import { createProject, projectsQuery, refusalOf } from '@/lib/api'
+import { createProject, linkRepository, projectsQuery, refusalOf } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
+import { type Choice, RepositorySelect } from '@/sync/repository-select'
 import { suggestPrefix } from './prefix'
 import { projectSchema } from './project-schema'
 
@@ -34,7 +36,8 @@ export function NewProjectDialog({ open, onClose }: { open: boolean; onClose: ()
 
 function NewProjectForm() {
   const { messages } = useAppI18n()
-  const { projects: t, cancel, notSaved } = messages
+  const { projects: t, source, cancel, notSaved } = messages
+  const [choice, setChoice] = useState<Choice | null>(null)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const creating = useMutation({
@@ -49,8 +52,19 @@ function NewProjectForm() {
       try {
         const project = await creating.mutateAsync(value)
         const params = { id: String(project.id) }
+        const linked =
+          choice && linkRepository(params.id, choice.connectionId, choice.repository.name)
+        const failed = await linked?.then(
+          () => false,
+          () => true,
+        )
         // Going back leads to the list, not to this dialog.
-        await navigate({ to: '/projects/$id', params, replace: true })
+        await navigate({
+          // Without its repository, the project is there all the same: its settings can link it.
+          to: failed ? '/projects/$id/settings' : '/projects/$id',
+          params,
+          replace: true,
+        })
       } catch (error) {
         if (refusalOf(error) !== 'prefix_taken') return
         formApi.setFieldMeta('prefix', (meta) => ({
@@ -69,6 +83,18 @@ function NewProjectForm() {
         void form.handleSubmit()
       }}
     >
+      <RepositorySelect
+        label={source.chooseOptional}
+        value={choice}
+        onChange={(next) => {
+          setChoice(next)
+          if (!next) return
+          const { name, description } = next.repository
+          const [, title = name] = name.split('/')
+          form.setFieldValue('name', title)
+          form.setFieldValue('description', description ?? '')
+        }}
+      />
       <form.AppField
         name="name"
         listeners={{

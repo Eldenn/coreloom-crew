@@ -18,7 +18,8 @@
     "#tests/*": "./tests/*.js"
   },
   "exports": {
-    "./registry": "./.adonisjs/client/registry/index.ts"
+    "./registry": "./.adonisjs/client/registry/index.ts",
+    "./github-stand-in": "./tests/github-stand-in.ts"
   },
   "dependencies": {
     "@adonisjs/auth": "10.1.1",

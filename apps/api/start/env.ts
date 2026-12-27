@@ -24,6 +24,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   OIDC_ISSUER: Env.schema.string({ format: 'url', tld: false }),
   OIDC_CLIENT_ID: Env.schema.string(),
   OIDC_CLIENT_SECRET: Env.schema.string(),
+  /** Another address for the API of GitHub: the tests have their own. */
+  GITHUB_API_URL: Env.schema.string.optional({ format: 'url', tld: false }),
   /** Set in the image when it is released. */
   CREW_VERSION: Env.schema.string.optional(),
 })

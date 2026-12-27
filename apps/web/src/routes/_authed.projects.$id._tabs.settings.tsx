@@ -7,6 +7,7 @@ import { useAppForm } from '@/components/ui/form'
 import { deleteProject, projectQuery, projectsQuery, updateProject } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
 import { projectSchema } from '@/projects/project-schema'
+import { SourceSettings } from '@/sync/source-settings'
 
 export const Route = createFileRoute('/_authed/projects/$id/_tabs/settings')({
   staticData: { crumb: (t) => t.project.settings },
@@ -14,9 +15,11 @@ export const Route = createFileRoute('/_authed/projects/$id/_tabs/settings')({
 })
 
 function ProjectSettings() {
+  const { id } = Route.useParams()
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <GeneralSettings />
+      <SourceSettings projectId={id} />
       <DeleteProject />
     </div>
   )

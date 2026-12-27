@@ -26,8 +26,8 @@ export function TaskForm({
     defaultValues: initial,
     validators: {
       onChange: z.object({
-        title: z.string().trim().min(1, t.titleMissing).max(200, t.titleTooLong),
-        description: z.string().trim().max(50_000, t.descriptionTooLong),
+        title: z.string().trim().min(1, t.titleMissing).max(256, t.titleTooLong),
+        description: z.string().trim().max(65_536, t.descriptionTooLong),
       }),
     },
     // The caller says why it failed.

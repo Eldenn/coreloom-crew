@@ -45,6 +45,13 @@ const refusalOutput = z.object({
     'stale',
     'criteria_required',
     'criteria_unchecked',
+    'token_refused',
+    'token_forbidden',
+    'repository_missing',
+    'issue_gone',
+    'platform_busy',
+    'platform_failed',
+    'platform_unreachable',
   ]),
 })
 
@@ -110,3 +117,44 @@ export const setCriteria = async (
 ) => (await client.api.tasks.criteria({ params: { id, number }, body: { version, criteria } })).task
 export const deleteTask = (id: string, number: number) =>
   client.api.tasks.destroy({ params: { id, number } })
+
+export const connectionsQuery = queryOptions({
+  queryKey: ['connections'],
+  queryFn: async () => (await client.api.connections.index({})).connections,
+})
+
+export type Connection = Awaited<
+  ReturnType<typeof client.api.connections.index>
+>['connections'][number]
+
+export const repositoriesQuery = (connectionId: number) =>
+  queryOptions({
+    queryKey: [...connectionsQuery.queryKey, connectionId, 'repositories'],
+    queryFn: async () =>
+      (await client.api.connections.repositories({ params: { id: connectionId } })).repositories,
+    staleTime: 60_000,
+  })
+
+export type Repository = Awaited<
+  ReturnType<typeof client.api.connections.repositories>
+>['repositories'][number]
+
+export const connect = (platform: Connection['platform'], token: string) =>
+  client.api.connections.store({ body: { platform, token } })
+export const disconnect = (id: number) => client.api.connections.destroy({ params: { id } })
+
+export const sourceQuery = (projectId: string) =>
+  queryOptions({
+    queryKey: [...projectQuery(projectId).queryKey, 'source'],
+    queryFn: async () => (await client.api.source.show({ params: { id: projectId } })).source,
+  })
+
+export type Source = NonNullable<Awaited<ReturnType<typeof client.api.source.show>>['source']>
+
+export const linkRepository = async (id: string, connectionId: number, repository: string) =>
+  (await client.api.source.update({ params: { id }, body: { connectionId, repository } })).source
+export const unlinkRepository = (id: string) => client.api.source.destroy({ params: { id } })
+export const syncNow = async (id: string) =>
+  (await client.api.source.sync({ params: { id } })).source
+export const publishTask = async (id: string, number: number) =>
+  (await client.api.tasks.publish({ params: { id, number } })).task

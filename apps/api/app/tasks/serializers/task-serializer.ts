@@ -12,7 +12,7 @@ export function serializeTaskSummary({ number, title, state, priority, criteria 
 }
 
 export function serializeTask(task: Task) {
-  const { number, title, description, state, priority, version, criteria } = task
+  const { number, title, description, state, priority, version, criteria, issue } = task
   return {
     number,
     title,
@@ -21,5 +21,6 @@ export function serializeTask(task: Task) {
     priority,
     version,
     criteria: criteria.map(({ text, checked }) => ({ text, checked })),
+    issue: issue && { platform: issue.platform, number: issue.number, url: issue.url },
   }
 }

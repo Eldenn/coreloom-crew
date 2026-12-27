@@ -19,6 +19,18 @@ export interface ApiDefinition {
     update: typeof routes['projects.update']
     destroy: typeof routes['projects.destroy']
   }
+  connections: {
+    index: typeof routes['connections.index']
+    store: typeof routes['connections.store']
+    destroy: typeof routes['connections.destroy']
+    repositories: typeof routes['connections.repositories']
+  }
+  source: {
+    show: typeof routes['source.show']
+    update: typeof routes['source.update']
+    destroy: typeof routes['source.destroy']
+    sync: typeof routes['source.sync']
+  }
   tasks: {
     index: typeof routes['tasks.index']
     store: typeof routes['tasks.store']
@@ -27,5 +39,6 @@ export interface ApiDefinition {
     destroy: typeof routes['tasks.destroy']
     move: typeof routes['tasks.move']
     criteria: typeof routes['tasks.criteria']
+    publish: typeof routes['tasks.publish']
   }
 }
