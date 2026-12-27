@@ -8,6 +8,14 @@ const STATUS = {
   stale: 409,
   criteria_required: 422,
   criteria_unchecked: 422,
+  // From GitHub. Never 401, which says that people left Crew.
+  token_refused: 422,
+  token_forbidden: 422,
+  repository_missing: 422,
+  issue_gone: 422,
+  platform_busy: 503,
+  platform_failed: 502,
+  platform_unreachable: 502,
 } as const
 
 export type RefusalCode = keyof typeof STATUS

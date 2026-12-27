@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { type FakeLogto, startFakeLogto } from '@coreloom-auth/adonis/testing'
+import { FakeGithub } from '@coreloom-crew/api/github-stand-in'
 import { test as base, expect, type Page } from '@playwright/test'
 import { run, stop, untilReady } from './server'
 
@@ -8,7 +9,10 @@ export { expect }
 type Person = { sub: string; name: string; email: string }
 
 /** One Crew and one stand-in for Coreloom Auth for each worker, and someone new for each test. */
-export const test = base.extend<{ person: Person }, { logto: FakeLogto; crewUrl: string }>({
+export const test = base.extend<
+  { person: Person },
+  { logto: FakeLogto; github: FakeGithub; crewUrl: string }
+>({
   logto: [
     // biome-ignore lint/correctness/noEmptyPattern: Playwright reads what a fixture needs there.
     async ({}, use) => {
@@ -18,8 +22,17 @@ export const test = base.extend<{ person: Person }, { logto: FakeLogto; crewUrl:
     },
     { scope: 'worker' },
   ],
+  github: [
+    // biome-ignore lint/correctness/noEmptyPattern: Playwright reads what a fixture needs there.
+    async ({}, use) => {
+      const github = await new FakeGithub().start()
+      await use(github)
+      await github.close()
+    },
+    { scope: 'worker' },
+  ],
   crewUrl: [
-    async ({ logto }, use, worker) => {
+    async ({ logto, github }, use, worker) => {
       const PORT = String(43_400 + worker.parallelIndex)
       const url = `http://localhost:${PORT}`
       const server = run(['bin/server.js'], {
@@ -28,6 +41,7 @@ export const test = base.extend<{ person: Person }, { logto: FakeLogto; crewUrl:
         OIDC_ISSUER: logto.issuer,
         OIDC_CLIENT_ID: logto.clientId,
         OIDC_CLIENT_SECRET: logto.clientSecret,
+        GITHUB_API_URL: github.url,
       })
       await untilReady(`${url}/api/health`, server)
       await use(url)

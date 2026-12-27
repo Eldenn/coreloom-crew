@@ -4,8 +4,11 @@ import type { Infer } from '@vinejs/vine/types'
 import Project from '#app/projects/models/project'
 import { findProject } from '#app/projects/services/projects'
 import { Refusal } from '#app/shared/exceptions/refusal'
+import { changesFor } from '#app/sync/services/merge-issue'
+import { syncSoon } from '#app/sync/services/sync-queue'
 import type { TaskState } from '#app/tasks/constants/task'
 import Task from '#app/tasks/models/task'
+import { addTask } from '#app/tasks/services/add-task'
 import type {
   createTaskInput,
   moveTaskInput,
@@ -32,6 +35,7 @@ export async function findTask(
     .where({ projectId, number })
     .whereIn('projectId', Project.query().select('id').where('userId', user.id))
     .preload('criteria')
+    .preload('issue')
   // Two changes at once take turns: the second one sees the version the first one left.
   const task = await (trx ? query.forUpdate() : query).first()
   if (!task) throw new Refusal('not_found', 'This task does not exist')
@@ -50,17 +54,12 @@ export async function createTask(
       .forUpdate()
       .first()
     if (!project) throw new Refusal('not_found', 'This project does not exist')
-    const number = project.lastTaskNumber + 1
-    await project.merge({ lastTaskNumber: number }).save()
-
-    const task = await Task.create(
-      { projectId, number, title, description, priority, state: 'draft', version: 1 },
-      { client: trx },
-    )
+    const task = await addTask(project, { title, description, priority })
     await writeCriteria(
       task,
       criteria.map((text) => ({ text, checked: false })),
     )
+    await task.load('issue')
     return task
   })
 }
@@ -95,7 +94,8 @@ export async function replaceCriteria(
   { version, criteria }: Infer<typeof taskCriteriaInput>,
 ): Promise<Task> {
   return changeTask(user, projectId, number, version, async (task) => {
-    checkState(task.state, criteria)
+    // A task closed on GitHub may be done without them: they can still be checked one by one.
+    if (!stateRefusal(task.state, task.criteria)) checkState(task.state, criteria)
     await task.related('criteria').query().delete()
     await writeCriteria(task, criteria)
   })
@@ -112,7 +112,7 @@ async function changeTask(
   version: number,
   change: (task: Task) => Promise<void>,
 ): Promise<Task> {
-  return db.transaction(async (trx) => {
+  const changed = await db.transaction(async (trx) => {
     const task = await findTask(user, projectId, number, trx)
     if (task.version !== version) {
       throw new Refusal('stale', 'This task changed since it was read')
@@ -121,6 +121,9 @@ async function changeTask(
     task.version += 1
     return task.save()
   })
+  const { issue } = changed
+  if (issue && Object.keys(changesFor(changed, issue)).length > 0) await syncSoon(projectId)
+  return changed
 }
 
 async function writeCriteria(task: Task, criteria: Criterion[]): Promise<void> {
@@ -130,12 +133,21 @@ async function writeCriteria(task: Task, criteria: Criterion[]): Promise<void> {
   await task.load('criteria')
 }
 
-/** What a state asks of the criteria, whether the state changes or the criteria do. */
 function checkState(state: TaskState, criteria: Pick<Criterion, 'checked'>[]): void {
+  const refusal = stateRefusal(state, criteria)
+  if (refusal) throw refusal
+}
+
+/** What a state asks of the criteria, whether the state changes or the criteria do. */
+function stateRefusal(
+  state: TaskState,
+  criteria: Pick<Criterion, 'checked'>[],
+): Refusal | undefined {
   if (state === 'ready' && criteria.length === 0) {
-    throw new Refusal('criteria_required', 'A task that is ready says how to know it is done')
+    return new Refusal('criteria_required', 'A task that is ready says how to know it is done')
   }
   if (state === 'done' && criteria.some(({ checked }) => !checked)) {
-    throw new Refusal('criteria_unchecked', 'A task is done when all its criteria are checked')
+    return new Refusal('criteria_unchecked', 'A task is done when all its criteria are checked')
   }
+  return undefined
 }

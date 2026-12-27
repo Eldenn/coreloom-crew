@@ -7,3 +7,4 @@
 /// <reference path="../../config/auth.ts" />
 /// <reference path="../../config/coreloom_auth.ts" />
 /// <reference path="../../config/logger.ts" />
+/// <reference path="../../config/platforms.ts" />

@@ -3,9 +3,11 @@ import router from '@adonisjs/core/services/router'
 import { registerAuthRoutes } from '@coreloom-auth/adonis'
 import { middleware } from '#start/kernel'
 
+const ConnectionsController = () => import('#app/platforms/controllers/connections-controller')
 const HealthController = () => import('#app/health/controllers/health-controller')
 const ProjectsController = () => import('#app/projects/controllers/projects-controller')
 const SessionController = () => import('#app/users/controllers/session-controller')
+const SourcesController = () => import('#app/sync/controllers/sources-controller')
 const TasksController = () => import('#app/tasks/controllers/tasks-controller')
 
 // What fits in an integer of PostgreSQL.
@@ -27,6 +29,26 @@ router
 
         router
           .group(() => {
+            router.get('/', [ConnectionsController, 'index']).as('index')
+            router.post('/', [ConnectionsController, 'store']).as('store')
+            router.delete('/:id', [ConnectionsController, 'destroy']).as('destroy')
+            router
+              .get('/:id/repositories', [ConnectionsController, 'repositories'])
+              .as('repositories')
+          })
+          .prefix('/connections')
+          .as('connections')
+        router
+          .group(() => {
+            router.get('/', [SourcesController, 'show']).as('show')
+            router.put('/', [SourcesController, 'update']).as('update')
+            router.delete('/', [SourcesController, 'destroy']).as('destroy')
+            router.post('/sync', [SourcesController, 'sync']).as('sync')
+          })
+          .prefix('/projects/:id/source')
+          .as('source')
+        router
+          .group(() => {
             router.get('/', [TasksController, 'index']).as('index')
             router.post('/', [TasksController, 'store']).as('store')
             router.get('/:number', [TasksController, 'show']).as('show')
@@ -34,6 +56,7 @@ router
             router.delete('/:number', [TasksController, 'destroy']).as('destroy')
             router.post('/:number/move', [TasksController, 'move']).as('move')
             router.put('/:number/criteria', [TasksController, 'criteria']).as('criteria')
+            router.post('/:number/issue', [SourcesController, 'publish']).as('publish')
           })
           .prefix('/projects/:id/tasks')
           .as('tasks')

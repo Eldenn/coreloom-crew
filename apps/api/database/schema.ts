@@ -7,6 +7,52 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class ConnectionSchema extends BaseModel {
+  static $columns = ['createdAt', 'encryptedToken', 'id', 'login', 'platform', 'updatedAt', 'userId'] as const
+  $columns = ConnectionSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare encryptedToken: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare login: string
+  @column()
+  declare platform: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare userId: number
+}
+
+export class ProjectSourceSchema extends BaseModel {
+  static $columns = ['connectionId', 'createdAt', 'error', 'id', 'projectId', 'readUntil', 'repository', 'repositoryId', 'syncedAt', 'updatedAt', 'url'] as const
+  $columns = ProjectSourceSchema.$columns
+  @column()
+  declare connectionId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare error: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare projectId: number
+  @column.dateTime()
+  declare readUntil: DateTime | null
+  @column()
+  declare repository: string
+  @column()
+  declare repositoryId: string
+  @column.dateTime()
+  declare syncedAt: DateTime | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare url: string
+}
+
 export class ProjectSchema extends BaseModel {
   static $columns = ['createdAt', 'description', 'id', 'lastTaskNumber', 'name', 'prefix', 'updatedAt', 'userId'] as const
   $columns = ProjectSchema.$columns
@@ -54,6 +100,31 @@ export class TaskCriterionSchema extends BaseModel {
   declare taskId: number
   @column()
   declare text: string
+}
+
+export class TaskIssueSchema extends BaseModel {
+  static $columns = ['description', 'id', 'number', 'open', 'platform', 'projectId', 'repositoryId', 'taskId', 'title', 'url'] as const
+  $columns = TaskIssueSchema.$columns
+  @column()
+  declare description: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare number: number
+  @column()
+  declare open: boolean
+  @column()
+  declare platform: string
+  @column()
+  declare projectId: number
+  @column()
+  declare repositoryId: string
+  @column()
+  declare taskId: number | null
+  @column()
+  declare title: string
+  @column()
+  declare url: string
 }
 
 export class TaskSchema extends BaseModel {

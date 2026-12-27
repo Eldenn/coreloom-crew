@@ -11,7 +11,7 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 
 | Path | What | State |
 | --- | --- | --- |
-| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here: accounts, projects and tasks |
+| `apps/api` | AdonisJS 7, Lucid, PostgreSQL | here: accounts, projects, tasks and their link with GitHub |
 | `apps/web` | Vite, React, TanStack and Coreloom UI: a single-page app, never rendered on the server | here |
 | `hub/` | What Coreloom Hub reads to install Crew, and what the image runs | here |
 
@@ -35,6 +35,8 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
   string in English and French. `apps/web/src/components/ui`, the `app-*`, `command-menu`, `nav-user`,
   `settings-section` and `theme-toggle` blocks, `src/hooks` and `src/lib/{icon,link}.tsx` come from there: change them there first.
   `src/lib/i18n.tsx` and `ui/form.tsx` are cut down to what Crew uses.
+- A synchronization can stop anywhere: `task_issues` holds what the platform said last, and the next
+  one sends or takes what differs. Never create an issue unless people ask for it.
 - An installed Crew applies the migrations when it starts: never change one that was released.
 - Comment only to explain why.
 
@@ -46,6 +48,8 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 - Another app is on the same site as Crew: keep `SameOriginMiddleware` on every route.
 - What belongs to someone else answers 404, never 403.
 - `hub/compose.yaml` may only hold what the Hub allows: its CI job says what it refuses.
+- The token of a platform is encrypted in the database. It never goes back to the browser, and only
+  to the address of its platform.
 - Never commit a secret or a `.env` file, and never write a secret in a log.
 
 ## Git

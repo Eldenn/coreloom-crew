@@ -139,6 +139,102 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/projects/controllers/projects-controller').default['destroy']>>>
     }
   }
+  'connections.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/connections'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['index']>>>
+    }
+  }
+  'connections.store': {
+    methods: ["POST"]
+    pattern: '/api/connections'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/platforms/validators/connections-input').connectInput)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#app/platforms/validators/connections-input').connectInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'connections.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/connections/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['destroy']>>>
+    }
+  }
+  'connections.repositories': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/connections/:id/repositories'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['repositories']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/platforms/controllers/connections-controller').default['repositories']>>>
+    }
+  }
+  'source.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/projects/:id/source'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['show']>>>
+    }
+  }
+  'source.update': {
+    methods: ["PUT"]
+    pattern: '/api/projects/:id/source'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/sync/validators/sources-input').linkRepositoryInput)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#app/sync/validators/sources-input').linkRepositoryInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'source.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/projects/:id/source'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['destroy']>>>
+    }
+  }
+  'source.sync': {
+    methods: ["POST"]
+    pattern: '/api/projects/:id/source/sync'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['sync']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['sync']>>>
+    }
+  }
   'tasks.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/projects/:id/tasks'
@@ -221,6 +317,18 @@ export interface Registry {
       query: ExtractQuery<InferInput<(typeof import('#app/tasks/validators/tasks-input').taskCriteriaInput)>>
       response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['criteria']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['criteria']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tasks.publish': {
+    methods: ["POST"]
+    pattern: '/api/projects/:id/tasks/:number/issue'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['publish']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['publish']>>>
     }
   }
 }

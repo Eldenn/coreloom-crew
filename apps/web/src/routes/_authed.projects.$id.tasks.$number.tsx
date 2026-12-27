@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound, useNavigate } from '@tanstack/react-router'
-import { FileXIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { ExternalLinkIcon, FileXIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { PageHeader } from '@/components/app-shell'
 import { FormError } from '@/components/form-error'
@@ -23,6 +23,7 @@ import {
   deleteTask,
   moveTask,
   projectQuery,
+  publishTask,
   refusalOf,
   setCriteria,
   type Task,
@@ -31,6 +32,8 @@ import {
   updateTask,
 } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
+import { PLATFORM_NAMES } from '@/platforms/platforms'
+import { useSource } from '@/sync/use-source'
 import { Criteria } from '@/tasks/criteria'
 import { EditTaskDialog } from '@/tasks/edit-task-dialog'
 import { isPriority, isState, PRIORITIES, STATES } from '@/tasks/states'
@@ -57,6 +60,7 @@ function TaskPage() {
   const { id, number } = Route.useParams()
   const { crumb } = Route.useLoaderData()
   const { data: task } = useSuspenseQuery(taskQuery(id, number))
+  const source = useSource(id)
   const [editing, setEditing] = useState(false)
   const { change, isPending, errorOf } = useTaskChange(id, task)
   return (
@@ -98,6 +102,29 @@ function TaskPage() {
               }
             />
           </div>
+          {task.issue ? (
+            <a
+              href={task.issue.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-[14px] text-primary-text underline"
+            >
+              <span className="sr-only">{t.issue}</span>
+              {PLATFORM_NAMES[task.issue.platform]} #{task.issue.number}
+              <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+            </a>
+          ) : (
+            source && (
+              <Button
+                type="button"
+                variant="outline"
+                aria-disabled={isPending}
+                onClick={() => change('details', () => publishTask(id, task.number))}
+              >
+                {t.publish(PLATFORM_NAMES[source.platform])}
+              </Button>
+            )
+          )}
           <FormError message={errorOf('details')} />
         </aside>
         <div className="flex flex-col gap-8">

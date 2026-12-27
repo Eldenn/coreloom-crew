@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/empty'
 import { projectQuery, tasksQuery } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
+import { SourceStatus } from '@/sync/source-status'
+import { useSource } from '@/sync/use-source'
 import { NewTaskDialog } from '@/tasks/new-task-dialog'
 import { TaskList } from '@/tasks/task-list'
 
@@ -28,6 +30,7 @@ function Tasks() {
   const { new: creating = false } = Route.useSearch()
   const navigate = Route.useNavigate()
   const { data: project } = useSuspenseQuery(projectQuery(id))
+  const source = useSource(id)
   const { data: tasks } = useSuspenseQuery(tasksQuery(id))
   const create = (
     <Button asChild>
@@ -41,6 +44,7 @@ function Tasks() {
   const open = tasks.filter((task) => !closed.includes(task))
   return (
     <>
+      {source && <SourceStatus projectId={id} source={source} />}
       {tasks.length === 0 ? (
         <Empty className="border">
           <EmptyHeader>
