@@ -29,23 +29,23 @@ finish() {
 }
 trap finish EXIT
 
-# The Hub only installs an image that a registry gives, by its fingerprint, and refuses a name with a
-# port. Docker tries HTTPS first, on 443, and only turns to HTTP when something else answers there.
+# The Hub only installs an image that a registry gives, by its fingerprint. It refuses a name with a
+# port, which Docker needs to push without HTTPS: the same registry answers on both.
 docker run --detach --name coreloom-crew-registry \
-  --publish 127.0.0.1:80:5000 --publish 127.0.0.1:443:5000 registry:3.0.0
+  --publish 127.0.0.1:80:5000 --publish 127.0.0.1:5000:5000 registry:3.0.0
 [ -n "${SKIP_BUILD:-}" ] ||
   docker build --quiet --build-arg "CREW_VERSION=$version" --tag coreloom-crew:test .
-image=127.0.0.1/coreloom-crew
-docker tag coreloom-crew:test "$image:$version"
-curl -fsS --retry 20 --retry-all-errors --retry-delay 1 -o /dev/null http://127.0.0.1/v2/
-docker push --quiet "$image:$version"
+image=127.0.0.1/coreloom-crew pushed=localhost:5000/coreloom-crew
+docker tag coreloom-crew:test "$pushed:$version"
+curl -fsS --retry 20 --retry-all-errors --retry-delay 1 -o /dev/null http://localhost:5000/v2/
+docker push --quiet "$pushed:$version"
 postgres=postgres:17.12-alpine3.25
 docker pull --quiet "$postgres"
 fingerprint() {
   docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$1" |
     sed -n "s|^$2@||p" | head -n 1
 }
-sh scripts/render-release.sh "$version" "$image:$version@$(fingerprint "$image:$version" "$image")" \
+sh scripts/render-release.sh "$version" "$image:$version@$(fingerprint "$pushed:$version" "$pushed")" \
   "$postgres@$(fingerprint "$postgres" postgres)" "$work/catalog/$version"
 
 curl -fsSL "https://github.com/Eldenn/coreloom-hub/releases/download/v$HUB/install.sh" | sh
