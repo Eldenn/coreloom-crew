@@ -8,7 +8,7 @@ import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
 export class ConnectionSchema extends BaseModel {
-  static $columns = ['createdAt', 'encryptedToken', 'id', 'login', 'platform', 'updatedAt', 'userId'] as const
+  static $columns = ['createdAt', 'encryptedToken', 'id', 'login', 'platform', 'server', 'updatedAt', 'userId'] as const
   $columns = ConnectionSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -20,6 +20,8 @@ export class ConnectionSchema extends BaseModel {
   declare login: string
   @column()
   declare platform: string
+  @column()
+  declare server: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
   @column()
@@ -103,7 +105,7 @@ export class TaskCriterionSchema extends BaseModel {
 }
 
 export class TaskIssueSchema extends BaseModel {
-  static $columns = ['description', 'id', 'number', 'open', 'platform', 'projectId', 'repositoryId', 'taskId', 'title', 'url'] as const
+  static $columns = ['description', 'id', 'number', 'open', 'platform', 'projectId', 'repositoryId', 'server', 'taskId', 'title', 'url'] as const
   $columns = TaskIssueSchema.$columns
   @column()
   declare description: string | null
@@ -119,6 +121,8 @@ export class TaskIssueSchema extends BaseModel {
   declare projectId: number
   @column()
   declare repositoryId: string
+  @column()
+  declare server: string
   @column()
   declare taskId: number | null
   @column()

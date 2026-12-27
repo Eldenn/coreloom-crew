@@ -10,6 +10,7 @@ import { github } from '#tests/github'
 import { logto } from '#tests/logto'
 
 const APP = 'ada/app'
+const REF = { id: '1', name: APP }
 
 async function signedIn(name: string): Promise<Browser> {
   logto.person = { sub: name, name }
@@ -23,11 +24,11 @@ async function linked() {
   const browser = await signedIn('ada')
   await browser.call('POST', '/api/projects', { name: 'App', prefix: 'APP' })
   const project = await Project.firstOrFail()
-  await browser.call('POST', '/api/connections', { platform: 'github', token: github.token })
+  await browser.call('POST', '/api/connections/github', { token: github.token })
   const connection = await Connection.firstOrFail()
   const path = `/api/projects/${project.id}`
   const link = () =>
-    browser.call('PUT', `${path}/source`, { connectionId: connection.id, repository: APP })
+    browser.call('PUT', `${path}/source`, { connectionId: connection.id, repository: REF })
   const answer = await link()
   await syncQueue.idle()
   const sync = async () => {
@@ -54,28 +55,30 @@ test.group('GitHub', (group) => {
 
   test('is connected with a token, that never comes back', async ({ assert }) => {
     const ada = await signedIn('ada')
-    const wrong = await ada.call('POST', '/api/connections', { platform: 'github', token: 'no' })
+    const wrong = await ada.call('POST', '/api/connections/github', { token: 'no' })
     assert.equal(wrong.status, 422)
     assert.containSubset(wrong.body, { code: 'token_refused' })
     for (const token of ['', 'two words', 'line\nbreak']) {
-      const { status } = await ada.call('POST', '/api/connections', { platform: 'github', token })
+      const { status } = await ada.call('POST', '/api/connections/github', { token })
       assert.equal(status, 422)
     }
 
-    const body = { platform: 'github', token: github.token }
-    const { body: answer } = await ada.call('POST', '/api/connections', body)
+    const body = { token: github.token }
+    const { body: answer } = await ada.call('POST', '/api/connections/github', body)
     const connection = await Connection.firstOrFail()
     const { id } = connection
-    assert.deepEqual(answer, { connection: { id, platform: 'github', login: 'ada' } })
+    assert.deepEqual(answer, {
+      connection: { id, platform: 'github', server: 'https://github.com', login: 'ada' },
+    })
     assert.deepEqual((await ada.call('GET', '/api/connections')).body, {
-      connections: [{ id, platform: 'github', login: 'ada' }],
+      connections: [{ id, platform: 'github', server: 'https://github.com', login: 'ada' }],
     })
     assert.notInclude(connection.encryptedToken, github.token)
     assert.containSubset((await ada.call('GET', `/api/connections/${id}/repositories`)).body, {
       repositories: [{ id: '1', name: APP, private: true }],
     })
 
-    await ada.call('POST', '/api/connections', body)
+    await ada.call('POST', '/api/connections/github', body)
     assert.lengthOf(await Connection.all(), 1)
 
     const grace = await signedIn('grace')
@@ -251,12 +254,18 @@ test.group('GitHub', (group) => {
 
   test('is linked by the owner of the project, to a repository that exists', async ({ assert }) => {
     const { browser, path, connection } = await linked()
-    const link = (by: Browser, repository: string) =>
-      by.call('PUT', `${path}/source`, { connectionId: connection.id, repository })
-    for (const wrong of ['app', '../user', 'ada/..', 'ada/app/issues', 'ada/app?x=1']) {
+    const link = (by: Browser, name: string, id = '1') =>
+      by.call('PUT', `${path}/source`, {
+        connectionId: connection.id,
+        repository: { id, name },
+      })
+    for (const wrong of ['app', '../user', 'ada/..', 'ada/./app', '/ada/app', 'ada/app?x=1']) {
       assert.equal((await link(browser, wrong)).status, 422, wrong)
     }
-    assert.containSubset((await link(browser, 'ada/none')).body, { code: 'repository_missing' })
+    for (const missing of [await link(browser, 'ada/none'), await link(browser, APP, '9')]) {
+      assert.containSubset(missing.body, { code: 'repository_missing' })
+    }
+    assert.equal((await link(browser, APP, '../1')).status, 422)
     const grace = await signedIn('grace')
     for (const { status } of [
       await link(grace, APP),
@@ -270,7 +279,7 @@ test.group('GitHub', (group) => {
     await grace.call('POST', '/api/projects', { name: 'Hers', prefix: 'HERS' })
     const hers = await Project.query().orderBy('id', 'desc').firstOrFail()
     // Nor with the account of someone else.
-    const body = { connectionId: connection.id, repository: APP }
+    const body = { connectionId: connection.id, repository: REF }
     assert.equal((await grace.call('PUT', `/api/projects/${hers.id}/source`, body)).status, 404)
   })
 })

@@ -16,7 +16,8 @@ export type ScannedRoutes = {
     'projects.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'projects.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'connections.index': { paramsTuple?: []; params?: {} }
-    'connections.store': { paramsTuple?: []; params?: {} }
+    'connections.github': { paramsTuple?: []; params?: {} }
+    'connections.gitlab': { paramsTuple?: []; params?: {} }
     'connections.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'connections.repositories': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'source.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -62,7 +63,8 @@ export type ScannedRoutes = {
     'coreloom_auth.logout': { paramsTuple?: []; params?: {} }
     'coreloom_auth.backchannel_logout': { paramsTuple?: []; params?: {} }
     'projects.store': { paramsTuple?: []; params?: {} }
-    'connections.store': { paramsTuple?: []; params?: {} }
+    'connections.github': { paramsTuple?: []; params?: {} }
+    'connections.gitlab': { paramsTuple?: []; params?: {} }
     'source.sync': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.move': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }

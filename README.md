@@ -3,8 +3,8 @@
 Projects and tasks, for people and later for their teams of agents.
 
 **Status: just started.** People sign in with [Coreloom Auth](https://github.com/Eldenn/coreloom-auth) and
-create their projects and tasks. The issues of a GitHub repository
-become the tasks of a project, and follow each other. GitLab comes next, then a board. It will be installed from [Coreloom Hub](https://github.com/Eldenn/coreloom-hub).
+create their projects and tasks. The issues of a GitHub repository,
+or of a GitLab project, become the tasks of a project, and follow each other. A board comes next. It will be installed from [Coreloom Hub](https://github.com/Eldenn/coreloom-hub).
 
 ## Develop
 

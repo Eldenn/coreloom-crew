@@ -1,7 +1,8 @@
 import vine from '@vinejs/vine'
 import { TASK_PRIORITIES, TASK_STATES } from '#app/tasks/constants/task'
 
-const title = () => vine.string().trim().minLength(1).maxLength(256)
+/** What GitLab allows in an issue: GitHub takes one more. */
+const title = () => vine.string().trim().minLength(1).maxLength(255)
 /** What GitHub allows in an issue. */
 const description = () => vine.string().trim().maxLength(65_536).nullable().optional()
 const criterionText = () => vine.string().trim().minLength(1).maxLength(500)

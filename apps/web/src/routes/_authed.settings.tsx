@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { PageHeader } from '@/components/app-shell'
 import { connectionsQuery } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
-import { GithubSettings } from '@/platforms/github-settings'
+import { PlatformSettings } from '@/platforms/platform-settings'
 
 export const Route = createFileRoute('/_authed/settings')({
   staticData: { crumb: (t) => t.settings.title },
@@ -16,7 +16,8 @@ function Settings() {
     <>
       <PageHeader title={t.title} />
       <div className="flex max-w-2xl flex-col gap-6">
-        <GithubSettings />
+        <PlatformSettings platform="github" />
+        <PlatformSettings platform="gitlab" />
       </div>
     </>
   )
