@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'e2e',
+  // Each worker starts a Crew, and a Crew synchronizes every project of its database: two of them on
+  // the same one would undo each other's work.
+  workers: 1,
   globalSetup: './e2e/setup.ts',
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? 'github' : 'list',

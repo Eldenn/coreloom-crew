@@ -9,33 +9,35 @@ class SyncQueue {
   readonly #again = new Set<number>()
   readonly #closing = new AbortController()
 
-  isRunning(sourceId: number): boolean {
-    return this.#running.has(sourceId)
+  isRunning(projectId: number): boolean {
+    return this.#running.has(projectId)
   }
 
-  request(sourceId: number): void {
+  request(projectId: number): void {
     if (this.#closing.signal.aborted) return
-    if (this.isRunning(sourceId)) {
-      this.#again.add(sourceId)
+    if (this.isRunning(projectId)) {
+      this.#again.add(projectId)
       return
     }
-    this.#running.set(sourceId, this.#run(sourceId))
+    this.#running.set(projectId, this.#run(projectId))
   }
 
-  async #run(sourceId: number): Promise<void> {
+  async #run(projectId: number): Promise<void> {
     do {
-      this.#again.delete(sourceId)
+      this.#again.delete(projectId)
       try {
-        await syncProject(sourceId, this.#closing.signal)
+        await syncProject(projectId, this.#closing.signal)
       } catch (error) {
-        logger.error({ err: error, sourceId }, 'A synchronization failed')
+        logger.error({ err: error, projectId }, 'A synchronization failed')
       }
-    } while (this.#again.has(sourceId))
-    this.#running.delete(sourceId)
+    } while (this.#again.has(projectId))
+    this.#running.delete(projectId)
   }
 
   async requestAll(): Promise<void> {
-    for (const { id } of await ProjectSource.query().select('id')) this.request(id)
+    for (const { projectId } of await ProjectSource.query().select('projectId')) {
+      this.request(projectId)
+    }
   }
 
   /** Until nothing runs. */
@@ -51,8 +53,8 @@ class SyncQueue {
 
 export const syncQueue = new SyncQueue()
 
-/** After a change to a task: its issue follows. */
+/** After a change to a task: its issue follows, when the project has a repository. */
 export async function syncSoon(projectId: number): Promise<void> {
   const source = await ProjectSource.query().select('id').where('projectId', projectId).first()
-  if (source) syncQueue.request(source.id)
+  if (source) syncQueue.request(projectId)
 }

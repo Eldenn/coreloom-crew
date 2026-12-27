@@ -41,7 +41,7 @@ export async function linkRepository(
       { client: trx },
     )
   })
-  syncQueue.request(source.id)
+  syncQueue.request(projectId)
   source.$setRelated('connection', connection)
   return source
 }
@@ -54,14 +54,14 @@ export async function unlinkRepository(user: User, projectId: number): Promise<v
 export async function syncNow(user: User, projectId: number): Promise<ProjectSource> {
   const source = await findSource(user, projectId)
   if (!source) throw new Refusal('not_found', 'This project has no repository')
-  syncQueue.request(source.id)
+  syncQueue.request(projectId)
   return source
 }
 
 /** Creates the issue of a task that began in Crew. */
 export async function publishTask(user: User, projectId: number, number: number): Promise<Task> {
   await findProject(user, projectId)
-  const sourceId = await db.transaction(async (trx) => {
+  await db.transaction(async (trx) => {
     // In the order of `receiveIssue`, which waits: it would make another task from this issue.
     await Project.query({ client: trx }).where('id', projectId).forUpdate().first()
     const source = await ProjectSource.query({ client: trx })
@@ -70,7 +70,7 @@ export async function publishTask(user: User, projectId: number, number: number)
       .first()
     if (!source) throw new Refusal('not_found', 'This project has no repository')
     const task = await findTask(user, projectId, number, trx)
-    if (task.issue) return source.id
+    if (task.issue) return
 
     const connection = await Connection.findOrFail(source.connectionId, { client: trx })
     const issue = await openConnection(connection).createIssue(source.repository, task)
@@ -88,9 +88,8 @@ export async function publishTask(user: User, projectId: number, number: number)
       },
       { client: trx },
     )
-    return source.id
   })
   // Closes it, when the task already is.
-  syncQueue.request(sourceId)
+  syncQueue.request(projectId)
   return findTask(user, projectId, number)
 }

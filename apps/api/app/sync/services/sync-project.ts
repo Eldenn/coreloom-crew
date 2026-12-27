@@ -20,8 +20,8 @@ class Unlinked extends Error {}
  * Reads what changed in the repository, then sends what changed in Crew. It can stop anywhere: the
  * next time finds what is left by comparing.
  */
-export async function syncProject(sourceId: number, signal: AbortSignal): Promise<void> {
-  const source = await ProjectSource.query().where('id', sourceId).preload('connection').first()
+export async function syncProject(projectId: number, signal: AbortSignal): Promise<void> {
+  const source = await ProjectSource.query().where({ projectId }).preload('connection').first()
   if (!source) return
   try {
     const client = openConnection(source.connection, signal)

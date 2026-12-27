@@ -16,7 +16,12 @@ export function SourceStatus({ projectId, source }: { projectId: string; source:
   const queryClient = useQueryClient()
   const syncing = useMutation({
     mutationFn: () => syncNow(projectId),
-    onSuccess: (next) => queryClient.setQueryData(sourceQuery(projectId).queryKey, next),
+    onSuccess: async (next) => {
+      const { queryKey } = sourceQuery(projectId)
+      // One asked before would put back what it was.
+      await queryClient.cancelQueries({ queryKey })
+      queryClient.setQueryData(queryKey, next)
+    },
   })
   const busy = source.syncing || syncing.isPending
   const when = source.syncedAt === null ? null : ago(source.syncedAt, Date.now(), locale)

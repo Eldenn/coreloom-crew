@@ -81,7 +81,7 @@ test('says when it is not up to date, and lets go of a repository', async ({ pag
   await expectAccessible(page)
 
   await page.getByRole('button', { name: 'Unlink' }).click()
-  await expect(page.getByLabel('Repository')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Synchronize' })).toBeHidden()
   github.failure = undefined
   await page.getByRole('main').getByRole('link', { name: 'Tasks' }).click()
   await expect(page.getByRole('link', { name: 'ALON-1 Sign in' })).toBeVisible()

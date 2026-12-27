@@ -18,5 +18,7 @@ export const configureSuite: Config['configureSuite'] = (suite) => {
   suite.setup(useFakeLogto)
   suite.setup(useFakeGithub)
   suite.setup(() => testUtils.db().migrate())
+  // What the browser tests left.
+  suite.setup(async () => (await testUtils.db().truncate())())
   suite.setup(() => testUtils.httpServer().start())
 }
