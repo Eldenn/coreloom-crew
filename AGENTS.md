@@ -68,4 +68,5 @@ pnpm lint && pnpm check-types && pnpm test && pnpm build
 ```
 
 Then `pnpm test:e2e`, on what was built. When `hub/`, `scripts/`, the migrations or the `Dockerfile`
-change, also run `pnpm test:hub`.
+change, also run `pnpm test:hub`. `pnpm test:installed` does the whole journey, with the published Hub
+and Coreloom Auth: the CI runs it.

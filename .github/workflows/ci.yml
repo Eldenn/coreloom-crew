@@ -89,3 +89,20 @@ jobs:
           node packages/manifest/build/cli.js /tmp/release
       - run: rm -rf coreloom-hub
       - run: sh scripts/test-hub.sh
+
+  # With the published Hub and the real Coreloom Auth, before anyone gets it.
+  installed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.3.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @coreloom-crew/web exec playwright install --with-deps chromium
+      - run: pnpm test:installed
