@@ -13,6 +13,7 @@
     "test": "turbo test",
     "test:e2e": "pnpm --filter @coreloom-crew/web test:e2e",
     "test:hub": "sh scripts/test-hub.sh",
+    "test:installed": "sh scripts/test-installed.sh",
     "db:up": "docker compose up --detach --wait",
     "codegen": "turbo codegen"
   },
