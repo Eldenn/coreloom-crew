@@ -39,6 +39,10 @@ async function pressUntil(page: Page, key: string, announced: string): Promise<v
   }).toPass()
 }
 
+/** The board shows a move before it is saved: a page that reloads too soon would take it back. */
+const saved = (page: Page) =>
+  page.waitForResponse((answer) => answer.url().endsWith('/move') && answer.ok())
+
 test('moves tasks between the columns, and keeps their order', async ({ page }) => {
   await projectWith(page, ['One', 'Two', 'Three'])
   await expect(titles(page, 'Draft')).toHaveText([/^One/, /^Two/, /^Three/])
@@ -47,7 +51,9 @@ test('moves tasks between the columns, and keeps their order', async ({ page }) 
 
   // With the menu, which also works on a phone.
   await page.getByRole('button', { name: 'Actions for Two' }).click()
+  const first = saved(page)
   await page.getByRole('menuitem', { name: 'In progress' }).click()
+  await first
   await expect(titles(page, 'In progress')).toHaveText([/^Two/])
   await expect(page.getByRole('button', { name: 'Actions for Two' })).toBeFocused()
 
@@ -56,14 +62,14 @@ test('moves tasks between the columns, and keeps their order', async ({ page }) 
   await page.keyboard.press('Space')
   await expect(page.getByText('One is over Draft, position 1.')).toBeAttached()
   await pressUntil(page, 'ArrowDown', 'One is over Draft, position 2.')
+  const second = saved(page)
   await page.keyboard.press('Space')
   await expect(titles(page, 'Draft')).toHaveText([/^Three/, /^One/])
+  await second
 
-  await expect(async () => {
-    await page.reload()
-    await expect(titles(page, 'Draft')).toHaveText([/^Three/, /^One/], { timeout: 1000 })
-    await expect(titles(page, 'In progress')).toHaveText([/^Two/], { timeout: 1000 })
-  }).toPass()
+  await page.reload()
+  await expect(titles(page, 'Draft')).toHaveText([/^Three/, /^One/])
+  await expect(titles(page, 'In progress')).toHaveText([/^Two/])
 })
 
 test('drags a task with the mouse', async ({ page, isMobile }) => {
@@ -147,12 +153,12 @@ test('shows the last tasks that are done, and says where the others are', async 
   await page.keyboard.press('Space')
   await expect(page.getByText('Done 5. is over Done, position 2.')).toBeAttached()
   await pressUntil(page, 'ArrowUp', 'Done 5. is over Done, position 1.')
+  const move = saved(page)
   await page.keyboard.press('Space')
   await expect(last.first()).toContainText('Done 5.')
-  await expect(async () => {
-    await page.reload()
-    await expect(last.first()).toContainText('Done 5.', { timeout: 1000 })
-  }).toPass()
+  await move
+  await page.reload()
+  await expect(last.first()).toContainText('Done 5.')
   await page.getByRole('link', { name: '3 more in the list' }).click()
   await expect(page.getByRole('heading', { name: '23 tasks' })).toBeVisible()
 })
