@@ -1,5 +1,11 @@
 # @coreloom-crew/api
 
+## 0.4.0
+
+### Minor Changes
+
+- 3345002: Press ⌘K, or Ctrl+K, to go anywhere: find a task by its number or its words in all your projects, open a project, or create a task without leaving the keyboard.
+
 ## 0.3.0
 
 ### Minor Changes
