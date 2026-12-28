@@ -1,5 +1,12 @@
 # @coreloom-crew/api
 
+## 0.3.0
+
+### Minor Changes
+
+- 106290d: Comment the tasks. Comments are shared with the issues of GitHub and GitLab, and they and the descriptions now show their Markdown.
+- e628312: See the history of a task: who changed what, and when, including what came from GitHub and GitLab.
+
 ## 0.2.0
 
 ### Minor Changes
