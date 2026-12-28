@@ -143,6 +143,35 @@ const en = {
     deleteSharedComment: (platform: string) =>
       `It is deleted from ${platform} too. This can’t be undone.`,
     seeComment: (platform: string) => `See it on ${platform}`,
+    history: 'History',
+    historyMissing: 'The history could not be read. Try again.',
+    noHistory: 'Nothing has changed since Crew keeps the history.',
+    olderEvents: (count: number) =>
+      count === 1 ? 'Show 1 older change' : `Show ${count} older changes`,
+    events: {
+      created: 'created the task',
+      title: (before: string, after: string) => `renamed it from “${before}” to “${after}”`,
+      description: 'changed the description',
+      state: (before: string, after: string) => `moved it from ${before} to ${after}`,
+      priority: (before: string, after: string) =>
+        `changed the priority from ${before} to ${after}`,
+      labelsAdded: (names: string[]) =>
+        `added the ${names.length === 1 ? 'label' : 'labels'} ${names.join(', ')}`,
+      labelsRemoved: (names: string[]) =>
+        `removed the ${names.length === 1 ? 'label' : 'labels'} ${names.join(', ')}`,
+      criterionAdded: (text: string) => `added the criterion “${text}”`,
+      criterionRemoved: (text: string) => `removed the criterion “${text}”`,
+      criterionChanged: (before: string, after: string) =>
+        `changed the criterion “${before}” to “${after}”`,
+      criterionChecked: (text: string) => `checked “${text}”`,
+      criterionUnchecked: (text: string) => `unchecked “${text}”`,
+      waits: (title: string) => `made it wait for “${title}”`,
+      waitsNoMore: (title: string) => `made it no longer wait for “${title}”`,
+      linkAdded: (name: string) => `added the link “${name}”`,
+      linkRemoved: (name: string) => `removed the link “${name}”`,
+      issueCreated: (name: string) => `created the issue ${name}`,
+      issueDeleted: (name: string) => `no longer has the issue ${name}`,
+    },
     issue: 'Issue',
     publish: (platform: string) => `Create the issue on ${platform}`,
     noDescription: 'No description.',
@@ -393,6 +422,35 @@ const fr: Messages = {
     deleteCommentDescription: 'C’est irréversible.',
     deleteSharedComment: (platform) => `Il sera supprimé de ${platform} aussi. C’est irréversible.`,
     seeComment: (platform) => `Le voir sur ${platform}`,
+    history: 'Historique',
+    historyMissing: 'L’historique n’a pas pu être lu. Réessayez.',
+    noHistory: 'Rien n’a changé depuis que Crew garde l’historique.',
+    olderEvents: (count) =>
+      count === 1
+        ? 'Afficher 1 changement plus ancien'
+        : `Afficher ${count} changements plus anciens`,
+    events: {
+      created: 'a créé la tâche',
+      title: (before, after) => `a changé le titre « ${before} » en « ${after} »`,
+      description: 'a changé la description',
+      state: (before, after) => `a changé l’état de « ${before} » à « ${after} »`,
+      priority: (before, after) => `a changé la priorité de « ${before} » à « ${after} »`,
+      labelsAdded: (names) =>
+        `a ajouté ${names.length === 1 ? 'l’étiquette' : 'les étiquettes'} ${names.join(', ')}`,
+      labelsRemoved: (names) =>
+        `a retiré ${names.length === 1 ? 'l’étiquette' : 'les étiquettes'} ${names.join(', ')}`,
+      criterionAdded: (text) => `a ajouté le critère « ${text} »`,
+      criterionRemoved: (text) => `a retiré le critère « ${text} »`,
+      criterionChanged: (before, after) => `a changé le critère « ${before} » en « ${after} »`,
+      criterionChecked: (text) => `a coché « ${text} »`,
+      criterionUnchecked: (text) => `a décoché « ${text} »`,
+      waits: (title) => `a ajouté la dépendance « ${title} »`,
+      waitsNoMore: (title) => `a retiré la dépendance « ${title} »`,
+      linkAdded: (name) => `a ajouté le lien « ${name} »`,
+      linkRemoved: (name) => `a retiré le lien « ${name} »`,
+      issueCreated: (name) => `a créé le ticket ${name}`,
+      issueDeleted: (name) => `n’a plus le ticket ${name}`,
+    },
     issue: 'Ticket',
     publish: (platform) => `Créer le ticket sur ${platform}`,
     noDescription: 'Aucune description.',

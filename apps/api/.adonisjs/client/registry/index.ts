@@ -216,6 +216,12 @@ const routes = {
     tokens: [{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":0,"val":"comments","end":""},{"old":"/api/projects/:id/tasks/:number/comments/:commentId","type":1,"val":"commentId","end":""}],
     types: placeholder as Registry['comments.destroy']['types'],
   },
+  'events': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/projects/:id/tasks/:number/events',
+    tokens: [{"old":"/api/projects/:id/tasks/:number/events","type":0,"val":"api","end":""},{"old":"/api/projects/:id/tasks/:number/events","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/tasks/:number/events","type":1,"val":"id","end":""},{"old":"/api/projects/:id/tasks/:number/events","type":0,"val":"tasks","end":""},{"old":"/api/projects/:id/tasks/:number/events","type":1,"val":"number","end":""},{"old":"/api/projects/:id/tasks/:number/events","type":0,"val":"events","end":""}],
+    types: placeholder as Registry['events']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

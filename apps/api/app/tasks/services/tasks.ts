@@ -1,6 +1,8 @@
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import type { Infer } from '@vinejs/vine/types'
+import { photograph, record } from '#app/history/services/events'
+import { findChanges } from '#app/history/services/find-changes'
 import Project from '#app/projects/models/project'
 import { Refusal } from '#app/shared/exceptions/refusal'
 import { changesFor } from '#app/sync/services/merge-issue'
@@ -60,12 +62,11 @@ export async function createTask(
       .forUpdate()
       .first()
     if (!project) throw new Refusal('not_found', 'This project does not exist')
-    const task = await addTask(project, {
-      title,
-      description,
-      priority,
-      labels: tidyLabels(labels),
-    })
+    const task = await addTask(
+      project,
+      { title, description, priority, labels: tidyLabels(labels) },
+      { type: 'user', userId: user.id },
+    )
     await writeCriteria(
       task,
       criteria.map((text) => ({ text, checked: false })),
@@ -162,7 +163,10 @@ async function changeTask(
     if (task.version !== version) {
       throw new Refusal('stale', 'This task changed since it was read')
     }
+    const before = photograph(task)
     await change(task, trx)
+    const changes = findChanges(before, photograph(task))
+    await record(task.id, { type: 'user', userId: user.id }, changes, trx)
     task.version += 1
     return task.save()
   })

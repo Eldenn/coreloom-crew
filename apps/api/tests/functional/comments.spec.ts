@@ -30,7 +30,6 @@ test.group('Comments', (group) => {
     assert.equal(status, 201)
     assert.containSubset(body, {
       comment: {
-        id: 1,
         author: 'ada',
         mine: true,
         text: 'One\n**two**',

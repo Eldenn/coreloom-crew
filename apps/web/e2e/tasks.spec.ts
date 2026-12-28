@@ -126,3 +126,30 @@ test('deletes a task, and says when one does not exist', async ({ page }) => {
   await page.getByRole('link', { name: 'See the tasks of the project' }).click()
   await expect(page.getByRole('heading', { name: 'No tasks yet' })).toBeVisible()
 })
+
+test('keeps the history of a task', async ({ page }) => {
+  await signIn(page)
+  await createProject(page)
+  await createTask(page, 'Sign in')
+  const history = page.getByRole('list', { name: 'History' }).getByRole('listitem')
+  await expect(history).toHaveText([/^Ada Lovelace created the task/])
+  await addCriterion(page, 'It works')
+  await page.getByRole('checkbox', { name: 'It works' }).click()
+  await page.getByLabel('Priority').selectOption('High')
+  await page.getByLabel('State').selectOption('Done')
+  await expect(history).toHaveText([
+    /^Ada Lovelace moved it from Draft to Done/,
+    /^Ada Lovelace changed the priority from Normal to High/,
+    /^Ada Lovelace checked “It works”/,
+    /^Ada Lovelace added the criterion “It works”/,
+    /^Ada Lovelace created the task/,
+  ])
+  for (const state of ['Draft', 'Done', 'Draft', 'Done', 'Draft', 'Canceled']) {
+    await page.getByLabel('State').selectOption(state)
+    await expect(history.first()).toContainText(`to ${state}`)
+  }
+  await expect(history).toHaveCount(10)
+  await expectAccessible(page)
+  await page.getByRole('button', { name: 'Show 1 older change' }).click()
+  await expect(history).toHaveCount(11)
+})

@@ -1,4 +1,5 @@
 import db from '@adonisjs/lucid/services/db'
+import { record } from '#app/history/services/events'
 import Connection from '#app/platforms/models/connection'
 import { findConnection, openConnection } from '#app/platforms/services/connections'
 import type { RepositoryRef } from '#app/platforms/types'
@@ -95,6 +96,9 @@ export async function publishTask(user: User, projectId: number, number: number)
       },
       { client: trx },
     )
+    const after = { platform: connection.platform, number: issue.number }
+    const change = { type: 'issue' as const, before: null, after }
+    await record(task.id, { type: 'user', userId: user.id }, [change], trx)
   })
   // Closes it, when the task already is.
   syncQueue.request(projectId)

@@ -7,6 +7,7 @@ import type { ChangedIssue, Comment, PlatformClient } from '#app/platforms/types
 import { Refusal } from '#app/shared/exceptions/refusal'
 import type ProjectSource from '#app/sync/models/project-source'
 import TaskIssue from '#app/sync/models/task-issue'
+import { forgetIssue } from '#app/sync/services/forget-issue'
 import { lockSource, placeOf } from '#app/sync/services/lock-source'
 import { refOf } from '#app/sync/services/ref-of'
 
@@ -148,8 +149,8 @@ export async function sendComments(
     } catch (error) {
       if (!(error instanceof Refusal)) throw error
       if (error.reason === 'issue_gone') {
-        // Its task goes on without it, and keeps the comments.
-        await issue.delete()
+        // Its task keeps the comments.
+        await forgetIssue(issue)
         continue
       }
       failure = error.reason

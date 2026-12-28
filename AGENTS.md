@@ -38,6 +38,8 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 - A synchronization can stop anywhere: `task_issues` holds what the platform said last, and the next
   one sends or takes what differs. `issue_comments` does the same for the comments. Never create an
   issue unless people ask for it, and delete a comment there only when someone deleted that comment.
+- Every change to a task goes in its history, in the same transaction (`app/history`). An event is never
+  changed, nor removed before its task. `app/events` would belong to AdonisJS.
 - Texts from GitHub and GitLab are written by anyone: show them with `ui/markdown.tsx` only, which drops
   the HTML and never loads an image.
 - An installed Crew applies the migrations when it starts: never change one that was released.
