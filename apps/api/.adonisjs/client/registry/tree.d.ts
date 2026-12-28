@@ -34,6 +34,7 @@ export interface ApiDefinition {
   }
   board: typeof routes['board']
   labels: typeof routes['labels']
+  search: typeof routes['search']
   tasks: {
     index: typeof routes['tasks.index']
     store: typeof routes['tasks.store']

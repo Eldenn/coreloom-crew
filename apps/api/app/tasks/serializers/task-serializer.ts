@@ -1,3 +1,4 @@
+import type Project from '#app/projects/models/project'
 import type Task from '#app/tasks/models/task'
 
 /** A line of a list. */
@@ -14,6 +15,12 @@ export function serializeTaskSummary(task: Task) {
     blocked,
     criteria: { total: criteria.length, checked: criteria.filter((one) => one.checked).length },
   }
+}
+
+/** A task among those of every project. */
+export function serializeFound({ task, project }: { task: Task; project: Project }) {
+  const { number, title, state } = task
+  return { projectId: project.id, prefix: project.prefix, number, title, state }
 }
 
 export function serializeTask(task: Task) {

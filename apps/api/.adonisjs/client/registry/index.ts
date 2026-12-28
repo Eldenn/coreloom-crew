@@ -138,6 +138,12 @@ const routes = {
     tokens: [{"old":"/api/projects/:id/labels","type":0,"val":"api","end":""},{"old":"/api/projects/:id/labels","type":0,"val":"projects","end":""},{"old":"/api/projects/:id/labels","type":1,"val":"id","end":""},{"old":"/api/projects/:id/labels","type":0,"val":"labels","end":""}],
     types: placeholder as Registry['labels']['types'],
   },
+  'search': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/tasks',
+    tokens: [{"old":"/api/tasks","type":0,"val":"api","end":""},{"old":"/api/tasks","type":0,"val":"tasks","end":""}],
+    types: placeholder as Registry['search']['types'],
+  },
   'tasks.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/projects/:id/tasks',

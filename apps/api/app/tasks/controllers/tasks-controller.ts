@@ -1,6 +1,10 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import { serializeTask, serializeTaskSummary } from '#app/tasks/serializers/task-serializer'
-import { listLabels, listTasks, readBoard } from '#app/tasks/services/list-tasks'
+import {
+  serializeFound,
+  serializeTask,
+  serializeTaskSummary,
+} from '#app/tasks/serializers/task-serializer'
+import { listLabels, listTasks, readBoard, searchTasks } from '#app/tasks/services/list-tasks'
 import {
   createTask,
   deleteTask,
@@ -14,6 +18,7 @@ import {
   createTaskInput,
   listTasksInput,
   moveTaskInput,
+  searchTasksInput,
   taskCriteriaInput,
   taskDependenciesInput,
   updateTaskInput,
@@ -24,6 +29,14 @@ export default class TasksController {
     const input = await request.validateUsing(listTasksInput)
     const { tasks, ...rest } = await listTasks(auth.getUserOrFail(), params.id, input)
     return response.ok({ tasks: tasks.map(serializeTaskSummary), ...rest })
+  }
+
+  async search({ auth, request, response }: HttpContext) {
+    const found = await searchTasks(
+      auth.getUserOrFail(),
+      await request.validateUsing(searchTasksInput),
+    )
+    return response.ok({ tasks: found.map(serializeFound) })
   }
 
   async board({ auth, params, response }: HttpContext) {

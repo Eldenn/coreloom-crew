@@ -61,6 +61,11 @@ export const taskDependenciesInput = vine.create({
   requires: vine.array(vine.number().withoutDecimals().positive().max(999_999_999)).maxLength(50),
 })
 
+/** In every project at once. */
+export const searchTasksInput = vine.create({
+  search: vine.string().trim().minLength(1).maxLength(200),
+})
+
 export const TASKS_PER_PAGE = 50
 
 export const listTasksInput = vine.create({

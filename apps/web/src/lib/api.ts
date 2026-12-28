@@ -104,6 +104,10 @@ export const listQuery = (projectId: string, query: TaskSearch) =>
     queryFn: () => client.api.tasks.index({ params: { id: projectId }, query }),
   })
 
+/** In every project at once, a few at most. */
+export const searchTasks = async (search: string) =>
+  (await client.api.search({ query: { search } })).tasks
+
 export const labelsQuery = (projectId: string) =>
   queryOptions({
     queryKey: [...tasksKey(projectId), 'labels'],

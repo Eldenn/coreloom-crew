@@ -52,6 +52,7 @@ router
           .as('source')
         router.get('/projects/:id/board', [TasksController, 'board']).as('board')
         router.get('/projects/:id/labels', [TasksController, 'labels']).as('labels')
+        router.get('/tasks', [TasksController, 'search']).as('search')
         router
           .group(() => {
             router.get('/', [TasksController, 'index']).as('index')
