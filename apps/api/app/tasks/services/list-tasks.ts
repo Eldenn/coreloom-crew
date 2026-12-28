@@ -1,9 +1,13 @@
 import type { Infer } from '@vinejs/vine/types'
 import type Project from '#app/projects/models/project'
-import { findProject } from '#app/projects/services/projects'
+import { findProject, listProjects } from '#app/projects/services/projects'
 import { CLOSED_STATES, TASK_PRIORITIES } from '#app/tasks/constants/task'
 import Task from '#app/tasks/models/task'
-import { type listTasksInput, TASKS_PER_PAGE } from '#app/tasks/validators/tasks-input'
+import {
+  type listTasksInput,
+  type searchTasksInput,
+  TASKS_PER_PAGE,
+} from '#app/tasks/validators/tasks-input'
 import type User from '#app/users/models/user'
 
 /** A repository brings hundreds of closed issues: the board shows the last ones. */
@@ -15,6 +19,9 @@ const BLOCKED = `tasks.state not in ('done', 'canceled') and exists (
     join tasks required on required.id = task_dependencies.required_id
   where task_dependencies.task_id = tasks.id and required.state not in ('done', 'canceled')
 )`
+
+/** What the search across the projects gives: people type more to find the others. */
+const FOUND_ACROSS = 8
 
 const tasksOf = (project: Project) => Task.query().where('projectId', project.id)
 
@@ -40,8 +47,7 @@ export async function listTasks(
   if (label) query.whereRaw('labels @> array[?]::text[]', [label])
   if (search !== '') {
     query.where((either) => {
-      // What people type is a text, not a pattern.
-      const pattern = `%${search.replace(/[\\%_]/g, '\\$&')}%`
+      const pattern = patternOf(search)
       either.whereILike('title', pattern).orWhereILike('description', pattern)
       const number = numberIn(search, project)
       if (number !== undefined) either.orWhere({ number })
@@ -57,6 +63,38 @@ export async function listTasks(
     .paginate(page, TASKS_PER_PAGE)
   return { tasks: found.all(), total: found.total, pages: found.lastPage }
 }
+
+/** Looks in every project of someone: the task whose number was typed, then the titles. */
+export async function searchTasks(user: User, { search }: Infer<typeof searchTasksInput>) {
+  const projects = new Map((await listProjects(user)).map((project) => [project.id, project]))
+  const numbered = [...projects.values()].flatMap((project) => {
+    const number = numberIn(search, project)
+    return number === undefined ? [] : [{ projectId: project.id, number }]
+  })
+  const pattern = patternOf(search)
+  const tasks = await Task.query()
+    .whereIn('projectId', [...projects.keys()])
+    .where((either) => {
+      either.whereILike('title', pattern).orWhereILike('description', pattern)
+      for (const task of numbered) either.orWhere(task)
+    })
+    .orderByRaw('(number = ? and project_id = any(?::int[])) desc', [
+      numbered[0]?.number ?? 0,
+      numbered.map(({ projectId }) => projectId),
+    ])
+    .orderByRaw('title ilike ? desc', [pattern])
+    .orderByRaw("state in ('done', 'canceled')")
+    .orderBy('updatedAt', 'desc')
+    .orderBy('id', 'desc')
+    .limit(FOUND_ACROSS)
+  return tasks.flatMap((task) => {
+    const project = projects.get(task.projectId)
+    return project ? [{ task, project }] : []
+  })
+}
+
+/** What people type is a text, not a pattern. */
+const patternOf = (search: string) => `%${search.replace(/[\\%_]/g, '\\$&')}%`
 
 /** The 12 of `12`, `#12` or `CREW-12`. */
 function numberIn(search: string, { prefix }: Project): number | undefined {

@@ -10,6 +10,7 @@ import { LoadError } from '@/components/load-error'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { projectsQuery, sessionQuery, signOut } from '@/lib/api'
 import { useAppI18n } from '@/lib/app-i18n'
+import { useCommands } from '@/lib/commands'
 import { useCrumbs } from '@/lib/crumbs'
 import { readLanding } from '@/lib/landing'
 
@@ -46,6 +47,7 @@ function AuthedLayout() {
   }, [closed, router])
 
   const { data: projects = [] } = useQuery(projectsQuery)
+  const { commands, onSearch } = useCommands(projects)
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`)
   const name = user.name ?? user.email ?? t.nameless
 
@@ -54,6 +56,8 @@ function AuthedLayout() {
       workspaces={[{ name: t.brand, plan: t.tagline, logo: <CatMark className="size-full" /> }]}
       user={{ name, email: user.email ?? undefined }}
       onSignOut={() => leaving.mutate()}
+      commands={commands}
+      onSearch={onSearch}
       groups={[
         {
           label: t.menu,

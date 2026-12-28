@@ -23,6 +23,12 @@ const en = {
     title: 'You are still signed in',
     description: 'Coreloom Crew did not answer. Try to sign out again.',
   },
+  commands: {
+    goTo: 'Go to',
+    create: 'Create',
+    newTask: (project: string) => `New task in ${project}`,
+    tasks: 'Tasks',
+  },
   cancel: 'Cancel',
   save: 'Save',
   saved: 'Saved.',
@@ -300,6 +306,12 @@ const fr: Messages = {
   signOutFailed: {
     title: 'Vous êtes toujours connecté',
     description: 'Coreloom Crew n’a pas répondu. Essayez encore de vous déconnecter.',
+  },
+  commands: {
+    goTo: 'Aller à',
+    create: 'Créer',
+    newTask: (project) => `Nouvelle tâche dans ${project}`,
+    tasks: 'Tâches',
   },
   cancel: 'Annuler',
   save: 'Enregistrer',

@@ -26,6 +26,7 @@ export type ScannedRoutes = {
     'source.sync': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'board': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'labels': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'search': { paramsTuple?: []; params?: {} }
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
@@ -53,6 +54,7 @@ export type ScannedRoutes = {
     'source.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'board': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'labels': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'search': { paramsTuple?: []; params?: {} }
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'comments.index': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
@@ -70,6 +72,7 @@ export type ScannedRoutes = {
     'source.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'board': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'labels': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'search': { paramsTuple?: []; params?: {} }
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'comments.index': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }

@@ -271,6 +271,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['labels']>>>
     }
   }
+  'search': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/tasks'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#app/tasks/validators/tasks-input').searchTasksInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['search']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/tasks/controllers/tasks-controller').default['search']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'tasks.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/projects/:id/tasks'
