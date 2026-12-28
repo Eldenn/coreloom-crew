@@ -34,9 +34,12 @@ API that also serves a React web app, with a PostgreSQL database. Coreloom Hub i
 - Build interfaces with [Coreloom UI](https://github.com/Eldenn/coreloom-ui), and give every new
   string in English and French. `apps/web/src/components/ui`, the `app-*`, `command-menu`, `kanban`, `nav-user`,
   `settings-section` and `theme-toggle` blocks, `src/hooks` and `src/lib/{icon,initials,link}` come from there: change them there first.
-  `src/lib/i18n.tsx` and `ui/form.tsx` are cut down to what Crew uses.
+  `src/lib/i18n.tsx`, `ui/form.tsx` and `ui/markdown.tsx` are cut down to what Crew uses.
 - A synchronization can stop anywhere: `task_issues` holds what the platform said last, and the next
-  one sends or takes what differs. Never create an issue unless people ask for it.
+  one sends or takes what differs. `issue_comments` does the same for the comments. Never create an
+  issue unless people ask for it, and delete a comment there only when someone deleted that comment.
+- Texts from GitHub and GitLab are written by anyone: show them with `ui/markdown.tsx` only, which drops
+  the HTML and never loads an image.
 - An installed Crew applies the migrations when it starts: never change one that was released.
 - Comment only to explain why.
 

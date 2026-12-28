@@ -35,6 +35,10 @@ export type ScannedRoutes = {
     'tasks.criteria': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'tasks.dependencies': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'tasks.publish': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'comments.index': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'comments.store': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'comments.update': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue,'commentId': ParamValue} }
+    'comments.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue,'commentId': ParamValue} }
   }
   GET: {
     'coreloom_auth.login': { paramsTuple?: []; params?: {} }
@@ -50,6 +54,7 @@ export type ScannedRoutes = {
     'labels': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'comments.index': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }
   HEAD: {
     'coreloom_auth.login': { paramsTuple?: []; params?: {} }
@@ -65,6 +70,7 @@ export type ScannedRoutes = {
     'labels': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'comments.index': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }
   POST: {
     'coreloom_auth.logout': { paramsTuple?: []; params?: {} }
@@ -76,16 +82,19 @@ export type ScannedRoutes = {
     'tasks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.move': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'tasks.publish': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'comments.store': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }
   PATCH: {
     'projects.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'comments.update': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue,'commentId': ParamValue} }
   }
   DELETE: {
     'projects.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'connections.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'source.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'comments.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue,'commentId': ParamValue} }
   }
   PUT: {
     'source.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

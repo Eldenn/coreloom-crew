@@ -12,7 +12,21 @@ type FakeIssue = {
   updated_at: string
   pull_request?: object
 }
-type FakeRepository = { id: number; private: boolean; issues: FakeIssue[] }
+type FakeComment = {
+  id: number
+  html_url: string
+  issue_url: string
+  body: string
+  user: { login: string } | null
+  created_at: string
+  updated_at: string
+}
+type FakeRepository = {
+  id: number
+  private: boolean
+  issues: FakeIssue[]
+  comments: FakeComment[]
+}
 type Answer = { status: number; body?: unknown; headers?: Record<string, string> }
 
 /** The part of GitHub that Crew uses, for one account. The browser tests of apps/web use it too. */
@@ -26,6 +40,7 @@ export class FakeGithub {
   /** Given instead of an answer to what matches. */
   failure: { matches: RegExp; answer: Answer } | undefined
   pageSize = 100
+  #lastComment = 0
   readonly #server = createServer((request, response) => void this.#answer(request, response))
 
   async start(): Promise<this> {
@@ -50,7 +65,7 @@ export class FakeGithub {
   }
 
   addRepository(name: string): FakeRepository {
-    const repository = { id: this.repositories.size + 1, private: true, issues: [] }
+    const repository = { id: this.repositories.size + 1, private: true, issues: [], comments: [] }
     this.repositories.set(name, repository)
     return repository
   }
@@ -80,6 +95,34 @@ export class FakeGithub {
     return Object.assign(issue, changes, { updated_at: new Date().toISOString() })
   }
 
+  /** Someone comments an issue, or a pull request, on the site. */
+  comment(name: string, number: number, body: string, login = 'grace'): FakeComment {
+    const repository = this.#repository(name)
+    const kind = this.edit(name, number, {}).pull_request ? 'pull' : 'issues'
+    const id = ++this.#lastComment
+    const now = new Date().toISOString()
+    const comment = {
+      id,
+      html_url: `https://github.com/${name}/${kind}/${number}#issuecomment-${id}`,
+      issue_url: `${this.url}/repos/${name}/issues/${number}`,
+      ...{ body, user: { login }, created_at: now, updated_at: now },
+    }
+    repository.comments.push(comment)
+    return comment
+  }
+
+  /** Someone changes a comment on the site, or deletes it with null. */
+  editComment(name: string, id: number, body: string | null): FakeComment | undefined {
+    const { comments } = this.#repository(name)
+    const comment = comments.find((one) => one.id === id)
+    if (!comment) return undefined
+    this.edit(name, Number(comment.issue_url.split('/').at(-1)), {})
+    if (body === null) comments.splice(comments.indexOf(comment), 1)
+    // Later than its creation, even when a test is fast.
+    const updated_at = new Date(Date.now() + 2000).toISOString()
+    return Object.assign(comment, body !== null && { body, updated_at })
+  }
+
   #repository(name: string): FakeRepository {
     const repository = this.repositories.get(name)
     if (!repository) throw new Error(`No repository ${name}`)
@@ -92,7 +135,7 @@ export class FakeGithub {
     const body: unknown = text === '' ? undefined : JSON.parse(text)
     const answer = this.#route(request, body)
     response.writeHead(answer.status, { 'content-type': 'application/json', ...answer.headers })
-    response.end(JSON.stringify(answer.body ?? { message: 'No' }))
+    response.end(answer.status === 204 ? '' : JSON.stringify(answer.body ?? { message: 'No' }))
   }
 
   #route({ method = 'GET', url = '/', headers }: IncomingMessage, body: unknown): Answer {
@@ -116,14 +159,39 @@ export class FakeGithub {
     const labels = 'labels' in sent && Array.isArray(sent.labels) ? sent.labels : undefined
     const changes = { ...sent, ...(labels && { labels: labels.map((name) => ({ name })) }) }
     if (asked.startsWith('POST') && rest === '/issues' && 'title' in changes) {
-      return { status: 201, body: this.open(name, { ...changes, title: String(changes.title) }) }
+      return {
+        status: 201,
+        body: { ...this.open(name, { ...changes, title: String(changes.title) }), comments: 0 },
+      }
+    }
+    const text = 'body' in sent ? String(sent.body) : ''
+    const [, about] = /^\/issues\/(\d+)\/comments$/.exec(rest) ?? []
+    if (method === 'POST') {
+      return { status: 201, body: this.comment(name, Number(about), text, 'ada') }
+    }
+    const [, id] = /^\/issues\/comments\/(\d+)$/.exec(rest) ?? []
+    if (id !== undefined) {
+      const deleted = method === 'DELETE'
+      const comment = this.editComment(name, Number(id), deleted ? null : text)
+      if (!comment) return { status: 404 }
+      return deleted ? { status: 204 } : { status: 200, body: comment }
     }
     const number = Number(/^\/issues\/(\d+)$/.exec(rest)?.[1])
-    if (method === 'PATCH') return { status: 200, body: this.edit(name, number, changes) }
+    if (method === 'PATCH') {
+      return { status: 200, body: { ...this.edit(name, number, changes), comments: 0 } }
+    }
 
     const since = searchParams.get('since')
     const page = Number(searchParams.get('page') ?? 1)
-    const found = repository.issues.filter(
+    const inIssue = (comment: FakeComment, issue: number | string) =>
+      comment.issue_url.endsWith(`/${issue}`)
+    const list = rest.endsWith('/comments')
+      ? repository.comments.filter((one) => about === undefined || inIssue(one, about))
+      : repository.issues.map((issue) => ({
+          ...issue,
+          comments: repository.comments.filter((one) => inIssue(one, issue.number)).length,
+        }))
+    const found = list.filter(
       ({ updated_at }) => since === null || Date.parse(updated_at) >= Date.parse(since),
     )
     const more = found.length > page * this.pageSize

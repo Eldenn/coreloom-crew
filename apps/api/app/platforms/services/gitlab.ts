@@ -1,7 +1,7 @@
 import vine from '@vinejs/vine'
 import type { Infer } from '@vinejs/vine/types'
-import { asker, clean, read, timeOf } from '#app/platforms/services/ask-platform'
-import type { Issue, IssueChanges, PlatformClient, Repository } from '#app/platforms/types'
+import { asker, clean, editedAt, orNull, read, timeOf } from '#app/platforms/services/ask-platform'
+import type { Comment, Issue, IssueChanges, PlatformClient, Repository } from '#app/platforms/types'
 import { Refusal } from '#app/shared/exceptions/refusal'
 import { tidyLabels } from '#app/tasks/services/tidy-labels'
 
@@ -26,9 +26,21 @@ const issueShape = {
   description: vine.string().nullable().optional(),
   labels: vine.array(vine.string()),
   state: vine.enum(['opened', 'closed'] as const),
+  user_notes_count: vine.number(),
 }
 const issueOutput = vine.create(issueShape)
 const issuesOutput = vine.create(vine.array(vine.object(issueShape)))
+const noteShape = {
+  id: vine.number(),
+  body: vine.string(),
+  author: vine.object({ username: vine.string() }),
+  created_at: vine.string(),
+  updated_at: vine.string(),
+  /** Written by GitLab itself, such as "changed the description". */
+  system: vine.boolean(),
+}
+const noteOutput = vine.create(noteShape)
+const notesOutput = vine.create(vine.array(vine.object(noteShape)))
 
 /** https://docs.gitlab.com/api/rest/ */
 export function connectToGitlab(
@@ -53,6 +65,23 @@ export function connectToGitlab(
       yield response
       page = response.headers.get('x-next-page') ?? ''
     }
+  }
+
+  const issueAt = (id: string, number: number) => `/projects/${id}/issues/${number}`
+
+  async function* notes(id: string, issue: number, project: string): AsyncGenerator<Comment[]> {
+    const order = { sort: 'asc', order_by: 'created_at' }
+    for await (const page of pages(`${issueAt(id, issue)}/notes`, order)) {
+      const list = await read(page, notesOutput)
+      yield list.filter((one) => !one.system).map((one) => toComment(one, issue, project))
+    }
+  }
+
+  /** The project was there a moment ago: only its issue is missing. */
+  async function inIssue<Answer>(asked: Promise<Answer>): Promise<Answer> {
+    const answer = await orNull(asked)
+    if (answer === null) throw new Refusal('issue_gone', 'This was deleted from GitLab')
+    return answer
   }
 
   return {
@@ -101,17 +130,51 @@ export function connectToGitlab(
     },
 
     async updateIssue({ id }, number, changes) {
-      try {
-        const address = `${api}/projects/${id}/issues/${number}`
-        return toIssue(await read(await ask(address, 'PUT', toBody(changes)), issueOutput))
-      } catch (error) {
-        // The project was there a moment ago: only its issue is missing.
-        if (error instanceof Refusal && error.reason === 'repository_missing') {
-          throw new Refusal('issue_gone', 'This was deleted from GitLab')
-        }
-        throw error
+      const address = `${api}${issueAt(id, number)}`
+      const response = await inIssue(ask(address, 'PUT', toBody(changes)))
+      return toIssue(await read(response, issueOutput))
+    },
+
+    // GitLab has no list of all the comments of a project. Writing one changes its issue.
+    async *comments({ id, name }, _since, changed) {
+      for (const issue of changed) {
+        if (issue.comments > 0) yield* notes(id, issue.number, `${server}/${name}`)
       }
     },
+
+    async issueComments({ id, name }, issue) {
+      const found: Comment[] = []
+      for await (const page of notes(id, issue, `${server}/${name}`)) found.push(...page)
+      return found
+    },
+
+    async createComment({ id, name }, issue, text) {
+      const address = `${api}${issueAt(id, issue)}/notes`
+      const response = await inIssue(ask(address, 'POST', { body: text }))
+      return toComment(await read(response, noteOutput), issue, `${server}/${name}`)
+    },
+
+    async updateComment({ id, name }, { issue, id: note }, text) {
+      const address = `${api}${issueAt(id, issue)}/notes/${note}`
+      const response = await orNull(ask(address, 'PUT', { body: text }))
+      return response && toComment(await read(response, noteOutput), issue, `${server}/${name}`)
+    },
+
+    async deleteComment({ id }, { issue, id: note }) {
+      await orNull(ask(`${api}${issueAt(id, issue)}/notes/${note}`, 'DELETE'))
+    },
+  }
+}
+
+function toComment(one: Infer<typeof noteOutput>, issue: number, project: string): Comment {
+  return {
+    id: String(one.id),
+    issue,
+    url: `${project}/-/issues/${issue}#note_${one.id}`,
+    author: one.author.username,
+    text: clean(one.body),
+    createdAt: new Date(one.created_at),
+    editedAt: editedAt(one.created_at, one.updated_at),
   }
 }
 
@@ -134,6 +197,7 @@ function toIssue(one: Infer<typeof issueOutput>): Issue {
     labels: tidyLabels(one.labels),
     open: one.state === 'opened',
     dropped: false,
+    comments: one.user_notes_count,
   }
 }
 

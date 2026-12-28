@@ -379,4 +379,52 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/sync/controllers/sources-controller').default['publish']>>>
     }
   }
+  'comments.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/projects/:id/tasks/:number/comments'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#app/comments/validators/comments-input').listCommentsInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/comments/controllers/comments-controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/comments/controllers/comments-controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'comments.store': {
+    methods: ["POST"]
+    pattern: '/api/projects/:id/tasks/:number/comments'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/comments/validators/comments-input').commentInput)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#app/comments/validators/comments-input').commentInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/comments/controllers/comments-controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/comments/controllers/comments-controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'comments.update': {
+    methods: ["PATCH"]
+    pattern: '/api/projects/:id/tasks/:number/comments/:commentId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#app/comments/validators/comments-input').commentInput)>>
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue; commentId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#app/comments/validators/comments-input').commentInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/comments/controllers/comments-controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/comments/controllers/comments-controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'comments.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/projects/:id/tasks/:number/comments/:commentId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue; commentId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#app/comments/controllers/comments-controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/comments/controllers/comments-controller').default['destroy']>>>
+    }
+  }
 }

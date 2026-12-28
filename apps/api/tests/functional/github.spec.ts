@@ -1,5 +1,7 @@
 import testUtils from '@adonisjs/core/services/test_utils'
 import { test } from '@japa/runner'
+import IssueComment from '#app/comments/models/issue-comment'
+import TaskComment from '#app/comments/models/task-comment'
 import Connection from '#app/platforms/models/connection'
 import Project from '#app/projects/models/project'
 import TaskIssue from '#app/sync/models/task-issue'
@@ -189,7 +191,7 @@ test.group('GitHub', (group) => {
       assert.containSubset(await sync(), { source: { error } })
     }
     github.failure = undefined
-    github.repositories.set(APP, { id: 99, private: true, issues: [] })
+    github.repositories.set(APP, { id: 99, private: true, issues: [], comments: [] })
     assert.containSubset(await sync(), { source: { error: 'repository_missing' } })
   })
 
@@ -273,6 +275,100 @@ test.group('GitHub', (group) => {
     assert.equal((await criteria(3, true, false)).status, 200)
     assert.equal((await criteria(4, true, true)).status, 200)
     assert.equal((await criteria(5, true, false)).status, 422)
+  })
+
+  test('and Crew share their comments', async ({ assert }) => {
+    github.pageSize = 2
+    github.open(APP, { title: 'First' })
+    github.open(APP, { title: 'A pull request', pull_request: {} })
+    const hers = github.comment(APP, 1, 'From grace')
+    github.comment(APP, 2, 'On the pull request')
+    const mine = github.comment(APP, 1, 'From ada', 'ada')
+    const { browser, path, sync } = await linked()
+    const comments = `${path}/tasks/1/comments`
+    const texts = async () => (await TaskComment.query().orderBy('id')).map(({ text }) => text)
+    const { body } = await browser.call('GET', comments)
+    assert.containSubset(body, {
+      total: 2,
+      comments: [
+        { author: 'grace', mine: false, text: 'From grace', editedAt: null, url: hers.html_url },
+        { author: 'ada', mine: true, text: 'From ada' },
+      ],
+    })
+    const [first, second] = await TaskComment.query().orderBy('id')
+    const edit = (id: number | undefined, text: string) =>
+      browser.call('PATCH', `${comments}/${id}`, { text })
+    // The words of someone else are theirs.
+    assert.equal((await edit(first?.id, 'No')).status, 404)
+
+    await browser.call('POST', comments, { text: 'From Crew' })
+    await syncQueue.idle()
+    await edit(second?.id, 'From ada, edited')
+    await syncQueue.idle()
+    const at = `/repos/${APP}/issues`
+    assert.deepEqual(github.writes, [
+      { request: `POST ${at}/1/comments`, body: { body: 'From Crew' } },
+      { request: `PATCH ${at}/comments/${mine.id}`, body: { body: 'From ada, edited' } },
+    ])
+    // Nothing comes back twice.
+    await sync()
+    await sync()
+    assert.deepEqual(await texts(), ['From grace', 'From ada, edited', 'From Crew'])
+    assert.lengthOf(github.writes, 2)
+
+    github.editComment(APP, hers.id, 'From grace, edited')
+    github.editComment(APP, mine.id, null)
+    github.comment(APP, 1, 'Another')
+    await sync()
+    assert.deepEqual(await texts(), ['From grace, edited', 'From Crew', 'Another'])
+
+    const third = await TaskComment.findByOrFail('text', 'From Crew')
+    await browser.call('DELETE', `${comments}/${third.id}`)
+    await syncQueue.idle()
+    assert.match(github.writes.at(-1)?.request ?? '', /^DELETE .*\/issues\/comments\/\d+$/)
+    await sync()
+    assert.deepEqual(await texts(), ['From grace, edited', 'Another'])
+    assert.lengthOf(await IssueComment.all(), 2)
+  })
+
+  test('keeps its comments when a task is deleted in Crew', async ({ assert }) => {
+    github.open(APP, { title: 'First' })
+    const { browser, path, sync } = await linked()
+    await browser.call('POST', `${path}/tasks/1/comments`, { text: 'Stays there' })
+    await syncQueue.idle()
+    await browser.call('DELETE', `${path}/tasks/1`)
+    await sync()
+    assert.lengthOf(github.repositories.get(APP)?.comments ?? [], 1)
+    assert.lengthOf(await TaskComment.all(), 0)
+  })
+
+  test('gets a comment once, even when Crew did not hear that it arrived', async ({ assert }) => {
+    github.open(APP, { title: 'First' })
+    const { browser, path, sync } = await linked()
+    await browser.call('POST', `${path}/tasks/1/comments`, { text: 'Once' })
+    await syncQueue.idle()
+    await IssueComment.query().delete()
+    await sync()
+    assert.lengthOf(github.repositories.get(APP)?.comments ?? [], 1)
+    assert.lengthOf(await TaskComment.all(), 1)
+  })
+
+  test('gets the other comments when it refuses one', async ({ assert }) => {
+    github.open(APP, { title: 'Locked' })
+    github.open(APP, { title: 'Second' })
+    const { browser, path, sync } = await linked()
+    github.failure = { matches: /POST .*\/1\/comments/, answer: { status: 403 } }
+    await browser.call('POST', `${path}/tasks/1/comments`, { text: 'Refused' })
+    await browser.call('POST', `${path}/tasks/2/comments`, { text: 'Accepted' })
+    await syncQueue.idle()
+    const { comments = [] } = github.repositories.get(APP) ?? {}
+    assert.deepEqual(
+      comments.map(({ body }) => body),
+      ['Accepted'],
+    )
+    github.failure = undefined
+    assert.containSubset(await sync(), { source: { error: null } })
+    assert.lengthOf(comments, 2)
   })
 
   test('is linked by the owner of the project, to a repository that exists', async ({ assert }) => {

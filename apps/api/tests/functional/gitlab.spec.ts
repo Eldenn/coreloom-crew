@@ -1,5 +1,6 @@
 import testUtils from '@adonisjs/core/services/test_utils'
 import { test } from '@japa/runner'
+import TaskComment from '#app/comments/models/task-comment'
 import Connection from '#app/platforms/models/connection'
 import Project from '#app/projects/models/project'
 import { syncQueue } from '#app/sync/services/sync-queue'
@@ -156,5 +157,42 @@ test.group('GitLab', (group) => {
     assert.containSubset((await browser.call('GET', `${path}/tasks/1`)).body, {
       task: { title: 'Alone', issue: null },
     })
+  })
+
+  test('and Crew share their comments', async ({ assert }) => {
+    const project = gitlab.addProject('group/app')
+    gitlab.open(project, { title: 'First' })
+    gitlab.open(project, { title: 'Second' })
+    const hers = gitlab.comment(project, 1, 'From grace')
+    gitlab.comment(project, 1, 'changed the description', 'grace', true)
+    const { browser, path, sync } = await linked(project)
+    const comments = `${path}/tasks/1/comments`
+    assert.containSubset((await browser.call('GET', comments)).body, {
+      total: 1,
+      comments: [
+        {
+          ...{ author: 'grace', mine: false, text: 'From grace' },
+          url: `${gitlab.url}/group/app/-/issues/1#note_${hers.id}`,
+        },
+      ],
+    })
+    await browser.call('POST', comments, { text: 'From Crew' })
+    await syncQueue.idle()
+    const mine = await TaskComment.findByOrFail('text', 'From Crew')
+    await browser.call('PATCH', `${comments}/${mine.id}`, { text: 'Edited' })
+    await syncQueue.idle()
+    gitlab.editComment(project, 1, hers.id, null)
+    await sync()
+    const texts = async () => (await TaskComment.all()).map(({ text }) => text)
+    assert.deepEqual(await texts(), ['Edited'])
+    await browser.call('DELETE', `${comments}/${mine.id}`)
+    await syncQueue.idle()
+    const at = `/projects/${project.id}/issues/1/notes`
+    assert.deepEqual(
+      gitlab.writes.map(({ request }) => request.replace(/notes\/\d+/, 'notes/n')),
+      [`POST ${at}`, `PUT ${at}/n`, `DELETE ${at}/n`],
+    )
+    assert.containSubset(await sync(), { source: { error: null } })
+    assert.deepEqual(await texts(), [])
   })
 })

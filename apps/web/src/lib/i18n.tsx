@@ -63,6 +63,16 @@ const en = {
     cancelled: (title: string) => `Moving ${title} cancelled.`,
     moved: (title: string, column: string) => `${title} moved to ${column}.`,
   },
+  dataTable: { scrollable: 'Table, scrollable' },
+  ai: {
+    code: {
+      copy: 'Copy code',
+      language: (lang: string) => `${lang} code`,
+      done: 'Done',
+      todo: 'To do',
+      image: 'Image',
+    },
+  },
   tags: {
     placeholder: 'Add a tag…',
     remove: (tag: string) => `Remove ${tag}`,
@@ -151,6 +161,16 @@ const fr: Messages = {
     dropped: (title, column, position) => `${title} déposée dans ${column}, position ${position}.`,
     cancelled: (title) => `Déplacement de ${title} annulé.`,
     moved: (title, column) => `${title} déplacée vers ${column}.`,
+  },
+  dataTable: { scrollable: 'Tableau, défilant' },
+  ai: {
+    code: {
+      copy: 'Copier le code',
+      language: (lang) => `Code ${lang}`,
+      done: 'Fait',
+      todo: 'À faire',
+      image: 'Image',
+    },
   },
   tags: {
     placeholder: 'Ajouter une étiquette…',
