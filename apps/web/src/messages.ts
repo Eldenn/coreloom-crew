@@ -431,23 +431,27 @@ const fr: Messages = {
         : `Afficher ${count} changements plus anciens`,
     events: {
       created: 'a créé la tâche',
-      title: (before, after) => `a changé le titre « ${before} » en « ${after} »`,
+      title: (before, after) =>
+        `a changé le titre «\u00a0${before}\u00a0» en «\u00a0${after}\u00a0»`,
       description: 'a changé la description',
-      state: (before, after) => `a changé l’état de « ${before} » à « ${after} »`,
-      priority: (before, after) => `a changé la priorité de « ${before} » à « ${after} »`,
+      state: (before, after) =>
+        `a changé l’état de «\u00a0${before}\u00a0» à «\u00a0${after}\u00a0»`,
+      priority: (before, after) =>
+        `a changé la priorité de «\u00a0${before}\u00a0» à «\u00a0${after}\u00a0»`,
       labelsAdded: (names) =>
         `a ajouté ${names.length === 1 ? 'l’étiquette' : 'les étiquettes'} ${names.join(', ')}`,
       labelsRemoved: (names) =>
         `a retiré ${names.length === 1 ? 'l’étiquette' : 'les étiquettes'} ${names.join(', ')}`,
-      criterionAdded: (text) => `a ajouté le critère « ${text} »`,
-      criterionRemoved: (text) => `a retiré le critère « ${text} »`,
-      criterionChanged: (before, after) => `a changé le critère « ${before} » en « ${after} »`,
-      criterionChecked: (text) => `a coché « ${text} »`,
-      criterionUnchecked: (text) => `a décoché « ${text} »`,
-      waits: (title) => `a ajouté la dépendance « ${title} »`,
-      waitsNoMore: (title) => `a retiré la dépendance « ${title} »`,
-      linkAdded: (name) => `a ajouté le lien « ${name} »`,
-      linkRemoved: (name) => `a retiré le lien « ${name} »`,
+      criterionAdded: (text) => `a ajouté le critère «\u00a0${text}\u00a0»`,
+      criterionRemoved: (text) => `a retiré le critère «\u00a0${text}\u00a0»`,
+      criterionChanged: (before, after) =>
+        `a changé le critère «\u00a0${before}\u00a0» en «\u00a0${after}\u00a0»`,
+      criterionChecked: (text) => `a coché «\u00a0${text}\u00a0»`,
+      criterionUnchecked: (text) => `a décoché «\u00a0${text}\u00a0»`,
+      waits: (title) => `a ajouté la dépendance «\u00a0${title}\u00a0»`,
+      waitsNoMore: (title) => `a retiré la dépendance «\u00a0${title}\u00a0»`,
+      linkAdded: (name) => `a ajouté le lien «\u00a0${name}\u00a0»`,
+      linkRemoved: (name) => `a retiré le lien «\u00a0${name}\u00a0»`,
       issueCreated: (name) => `a créé le ticket ${name}`,
       issueDeleted: (name) => `n’a plus le ticket ${name}`,
     },
