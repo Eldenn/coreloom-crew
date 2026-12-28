@@ -64,6 +64,7 @@ const en = {
     moved: (title: string, column: string) => `${title} moved to ${column}.`,
   },
   dataTable: { scrollable: 'Table, scrollable' },
+  display: { timeline: { label: 'Activity' } },
   ai: {
     code: {
       copy: 'Copy code',
@@ -163,6 +164,7 @@ const fr: Messages = {
     moved: (title, column) => `${title} déplacée vers ${column}.`,
   },
   dataTable: { scrollable: 'Tableau, défilant' },
+  display: { timeline: { label: 'Activité' } },
   ai: {
     code: {
       copy: 'Copier le code',

@@ -5,6 +5,7 @@ import { middleware } from '#start/kernel'
 
 const CommentsController = () => import('#app/comments/controllers/comments-controller')
 const ConnectionsController = () => import('#app/platforms/controllers/connections-controller')
+const EventsController = () => import('#app/history/controllers/events-controller')
 const HealthController = () => import('#app/health/controllers/health-controller')
 const ProjectsController = () => import('#app/projects/controllers/projects-controller')
 const SessionController = () => import('#app/users/controllers/session-controller')
@@ -76,6 +77,7 @@ router
           })
           .prefix('/projects/:id/tasks/:number/comments')
           .as('comments')
+        router.get('/projects/:id/tasks/:number/events', [EventsController, 'index']).as('events')
       })
       .where('id', INTEGER)
       .where('number', INTEGER)

@@ -51,4 +51,5 @@ export interface ApiDefinition {
     update: typeof routes['comments.update']
     destroy: typeof routes['comments.destroy']
   }
+  events: typeof routes['events']
 }

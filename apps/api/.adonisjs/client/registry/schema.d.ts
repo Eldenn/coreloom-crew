@@ -427,4 +427,16 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/comments/controllers/comments-controller').default['destroy']>>>
     }
   }
+  'events': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/projects/:id/tasks/:number/events'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; number: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#app/history/validators/events-input').listEventsInput)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#app/history/controllers/events-controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#app/history/controllers/events-controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
 }

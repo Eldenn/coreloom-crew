@@ -1,10 +1,13 @@
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
+import { record } from '#app/history/services/events'
+import { findChanges } from '#app/history/services/find-changes'
 import { openConnection } from '#app/platforms/services/connections'
 import type { ChangedIssue, Issue, IssueChanges, PlatformClient } from '#app/platforms/types'
 import { Refusal } from '#app/shared/exceptions/refusal'
 import ProjectSource from '#app/sync/models/project-source'
 import TaskIssue from '#app/sync/models/task-issue'
+import { forgetIssue } from '#app/sync/services/forget-issue'
 import { lockSource, placeOf, Unlinked } from '#app/sync/services/lock-source'
 import { changesFor, mergeIssue, stateOf } from '#app/sync/services/merge-issue'
 import { refOf } from '#app/sync/services/ref-of'
@@ -63,9 +66,11 @@ async function receiveIssue(
     const { number, url, title, description, labels, open } = issue
     const identity = { ...placeOf(source), number }
     const known = await TaskIssue.query({ client: trx }).where(identity).first()
+    const author = { type: 'platform' as const, platform: identity.platform }
     const news = { url, title, description, labels, open }
     if (!known) {
-      const task = await addTask(project, { title, description, labels, state: stateOf(issue) })
+      const values = { title, description, labels, state: stateOf(issue) }
+      const task = await addTask(project, values, author)
       await TaskIssue.create({ ...identity, ...news, taskId: task.id }, { client: trx })
       return
     }
@@ -80,7 +85,15 @@ async function receiveIssue(
       ...(sent.labels !== undefined && { labels: sent.labels }),
       ...(sent.open !== undefined && { open: sent.open }),
     })
-    task.merge(mergeIssue(task, known, issue))
+    const changes = mergeIssue(task, known, issue)
+    const before = {
+      title: task.title,
+      description: task.description,
+      labels: task.labels,
+      state: task.state,
+    }
+    await record(task.id, author, findChanges(before, changes), trx)
+    task.merge(changes)
     if (task.$isDirty) await task.merge({ version: task.version + 1 }).save()
     await known.merge(news).save()
   })
@@ -104,8 +117,7 @@ async function sendChanges(
     } catch (error) {
       if (!(error instanceof Refusal)) throw error
       if (error.reason === 'issue_gone') {
-        // The task goes on without it.
-        await known.delete()
+        await forgetIssue(known)
         continue
       }
       failure = error.reason

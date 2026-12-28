@@ -39,6 +39,7 @@ export type ScannedRoutes = {
     'comments.store': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'comments.update': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue,'commentId': ParamValue} }
     'comments.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue,'commentId': ParamValue} }
+    'events': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }
   GET: {
     'coreloom_auth.login': { paramsTuple?: []; params?: {} }
@@ -55,6 +56,7 @@ export type ScannedRoutes = {
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'comments.index': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'events': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }
   HEAD: {
     'coreloom_auth.login': { paramsTuple?: []; params?: {} }
@@ -71,6 +73,7 @@ export type ScannedRoutes = {
     'tasks.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tasks.show': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
     'comments.index': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
+    'events': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'number': ParamValue} }
   }
   POST: {
     'coreloom_auth.logout': { paramsTuple?: []; params?: {} }

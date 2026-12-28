@@ -169,6 +169,15 @@ export const editComment = (id: string, number: number, commentId: number, text:
 export const deleteComment = (id: string, number: number, commentId: number) =>
   client.api.comments.destroy({ params: { id, number, commentId } })
 
+/** What happened to a task, from the newest. */
+export const historyQuery = (projectId: string, number: number, last: number) =>
+  queryOptions({
+    queryKey: [...tasksKey(projectId), String(number), 'history', last],
+    queryFn: () => client.api.events({ params: { id: projectId, number }, query: { last } }),
+  })
+
+export type TaskEvent = Awaited<ReturnType<typeof client.api.events>>['events'][number]
+
 export const connectionsQuery = queryOptions({
   queryKey: ['connections'],
   queryFn: async () => (await client.api.connections.index({})).connections,

@@ -151,6 +151,25 @@ export class TaskDependencySchema extends BaseModel {
   declare taskId: number
 }
 
+export class TaskEventSchema extends BaseModel {
+  static $columns = ['authorType', 'change', 'createdAt', 'id', 'platform', 'taskId', 'userId'] as const
+  $columns = TaskEventSchema.$columns
+  @column()
+  declare authorType: string
+  @column()
+  declare change: any
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare platform: string | null
+  @column()
+  declare taskId: number
+  @column()
+  declare userId: number | null
+}
+
 export class TaskIssueSchema extends BaseModel {
   static $columns = ['description', 'id', 'labels', 'number', 'open', 'platform', 'projectId', 'repositoryId', 'server', 'taskId', 'title', 'url'] as const
   $columns = TaskIssueSchema.$columns

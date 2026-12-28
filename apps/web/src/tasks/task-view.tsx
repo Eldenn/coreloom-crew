@@ -37,6 +37,7 @@ import { Comments } from './comments'
 import { Criteria } from './criteria'
 import { Dependencies } from './dependencies'
 import { EditTaskDialog } from './edit-task-dialog'
+import { History } from './history'
 import { Labels } from './labels'
 import { Links } from './links'
 import { isPriority, isState, PRIORITIES, STATES } from './states'
@@ -197,6 +198,7 @@ export function TaskView({
             }
           />
           <Comments projectId={projectId} task={task} />
+          <History projectId={projectId} number={task.number} />
         </div>
       </div>
       <EditTaskDialog

@@ -331,6 +331,50 @@ test.group('GitHub', (group) => {
     assert.lengthOf(await IssueComment.all(), 2)
   })
 
+  test('is told apart in the history of a task', async ({ assert }) => {
+    github.open(APP, { title: 'First' })
+    const { browser, path, sync } = await linked()
+    github.edit(APP, 1, { title: 'Renamed', state: 'closed', state_reason: 'completed' })
+    await sync()
+    const byGithub = { author: null, platform: 'github' }
+    const { body } = await browser.call('GET', `${path}/tasks/1/events`)
+    assert.containSubset(body, {
+      total: 3,
+      events: [
+        { ...byGithub, change: { type: 'state', before: 'draft', after: 'done' } },
+        { ...byGithub, change: { type: 'title', before: 'First', after: 'Renamed' } },
+        { ...byGithub, change: { type: 'created' } },
+      ],
+    })
+
+    // What Crew sends does not come back as a change of GitHub.
+    await browser.call('PATCH', `${path}/tasks/1`, { version: 2, title: 'Again' })
+    await sync()
+    await browser.call('POST', `${path}/tasks`, { title: 'Second' })
+    await browser.call('POST', `${path}/tasks/2/issue`)
+    await sync()
+    assert.containSubset((await browser.call('GET', `${path}/tasks/1/events`)).body, { total: 4 })
+    assert.containSubset((await browser.call('GET', `${path}/tasks/2/events`)).body, {
+      total: 2,
+      events: [
+        {
+          platform: null,
+          change: { type: 'issue', before: null, after: { platform: 'github', number: 2 } },
+        },
+        { platform: null, change: { type: 'created' } },
+      ],
+    })
+
+    github.failure = { matches: /PATCH .*\/issues\/2$/, answer: { status: 410 } }
+    await browser.call('PATCH', `${path}/tasks/2`, { version: 1, title: 'Alone' })
+    await syncQueue.idle()
+    github.failure = undefined
+    assert.containSubset((await browser.call('GET', `${path}/tasks/2/events`)).body, {
+      total: 4,
+      events: [{ ...byGithub, change: { type: 'issue', after: null } }],
+    })
+  })
+
   test('keeps its comments when a task is deleted in Crew', async ({ assert }) => {
     github.open(APP, { title: 'First' })
     const { browser, path, sync } = await linked()
