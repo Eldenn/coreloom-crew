@@ -69,6 +69,8 @@ test('says when a project does not exist, and when the session has ended', async
   await page.getByRole('link', { name: 'See your projects' }).click()
   await page.getByRole('link', { name: 'New project' }).click()
   await page.getByLabel('Name').fill('Late')
+  // Every answer renews the cookie: one still on its way would bring it back.
+  await page.waitForLoadState('networkidle')
   await page.context().clearCookies()
   await page.getByRole('button', { name: 'Create the project' }).click()
   await expect(
